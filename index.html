@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIN">
+<meta name="theme-color" content="#0f0e0c">
+<title>PIN — Peptide Intelligence Network</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#7ee8a2;--green2:#52d68a;--green3:#3ab574;
+  --gl:rgba(126,232,162,0.10);--gd:rgba(126,232,162,0.05);
+  --bg:#0f0e0c;--bg2:#181714;--bg3:#221f1b;--bg4:#2d2925;
+  --text:#f5f0e8;--text2:#a89f94;--text3:#6b6259;
+  --border:rgba(255,248,235,0.07);--border2:rgba(255,248,235,0.13);
+  --red:#f28b7a;--amber:#e8b86d;--blue:#7ab4e8;--purple:#b39ddb;
+  --r:12px;--rl:16px;--rxl:22px;
+  --st:env(safe-area-inset-top,44px);--sb:env(safe-area-inset-bottom,34px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',-apple-system,sans-serif;color:var(--text);font-size:15px;line-height:1.5}
+
+/* ── ONBOARDING ── */
+#ob{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;flex-direction:column}
+#ob.hidden{display:none}
+.ob-prog-wrap{height:3px;background:var(--bg3);flex-shrink:0}
+.ob-prog-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:2px;transition:width 0.4s ease}
+.ob-slides{flex:1;overflow:hidden;position:relative}
+.ob-slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 24px;overflow-y:auto;-webkit-overflow-scrolling:touch;transition:transform 0.4s cubic-bezier(.4,0,.2,1),opacity 0.35s ease}
+.ob-slide.cur{transform:translateX(0);opacity:1}
+.ob-slide.prev{transform:translateX(-100%);opacity:0}
+.ob-slide.next{transform:translateX(100%);opacity:0}
+.ob-foot{padding:16px 24px;padding-bottom:calc(16px + var(--sb));flex-shrink:0;display:flex;gap:10px}
+.ob-back{width:48px;height:52px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text2);cursor:pointer;flex-shrink:0}
+.ob-next{flex:1;height:52px;background:linear-gradient(135deg,var(--green),var(--green2));color:#0f0e0c;border:none;border-radius:var(--r);font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:opacity 0.15s}
+.ob-next:active,.ob-back:active{opacity:0.75}
+
+/* SLIDE 0 — HOME */
+.logo-mark{font-family:'Plus Jakarta Sans',sans-serif;font-size:42px;font-weight:900;letter-spacing:-3px;background:linear-gradient(160deg,#a8edbb,var(--green),var(--green2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-top:40px}
+.logo-sub{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:2px;text-transform:uppercase;text-align:center;margin-top:4px}
+.hero-head{font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:900;letter-spacing:-0.8px;line-height:1.15;margin-top:28px;margin-bottom:10px}
+.hero-head span{color:var(--green)}
+.hero-sub{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:20px}
+.feat-card{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:var(--rl);padding:14px 16px;border:0.5px solid var(--border2);margin-bottom:10px}
+.feat-icon{font-size:24px;flex-shrink:0}
+.feat-title{font-size:14px;font-weight:700;letter-spacing:-0.2px;margin-bottom:2px}
+.feat-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.skip-btn{width:100%;margin-top:8px;padding:13px;background:transparent;border:1px solid rgba(126,232,162,0.28);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;display:none}
+.skip-btn:active{opacity:0.7}
+
+/* SLIDE 1 — AGE */
+.ob-q{font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-top:52px;margin-bottom:8px}
+.ob-hint{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:24px}
+.age-big{font-family:'Plus Jakarta Sans',sans-serif;font-size:72px;font-weight:900;color:var(--green);text-align:center;width:100%;background:transparent;border:none;outline:none;letter-spacing:-4px;margin:28px 0 6px;display:block}
+.age-lbl{text-align:center;font-size:13px;color:var(--text3);margin-bottom:8px}
+.age-err{text-align:center;font-size:13px;color:var(--red);margin-bottom:8px;display:none}
+
+/* SLIDES 2-4 — OPTIONS */
+.ob-opts{display:flex;flex-direction:column;gap:9px;margin-bottom:20px}
+.ob-opt{background:var(--bg2);border:1.5px solid var(--border2);border-radius:var(--rl);padding:13px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all 0.18s}
+.ob-opt.sel{border-color:var(--green);background:var(--gl)}
+.ob-opt:active{transform:scale(0.98)}
+.ob-opt-ic{font-size:22px;width:36px;text-align:center;flex-shrink:0}
+.ob-opt-title{font-size:14px;font-weight:700}
+.ob-opt-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.ob-opt-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.18s}
+.ob-opt.sel .ob-opt-check{background:var(--green);border-color:var(--green);color:#0f0e0c}
+
+/* SLIDE 4 — INJECTION SCALE */
+.inj-scale{display:flex;justify-content:space-between;gap:7px;margin:20px 0 14px}
+.inj-lvl{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg2);border:2px solid var(--border2);border-radius:var(--rl);padding:12px 4px;cursor:pointer;transition:all 0.18s;color:var(--text3)}
+.inj-lvl.sel{border-color:var(--green);background:var(--gl);color:var(--green)}
+.inj-lvl:active{transform:scale(0.95)}
+.inj-syr{width:24px;height:24px}
+.inj-n{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800}
+.inj-desc-card{background:var(--bg3);border-radius:var(--rl);padding:14px 16px;border:0.5px solid var(--border2);min-height:76px;transition:border-color 0.2s}
+.inj-desc-card.lit{border-color:rgba(126,232,162,0.3)}
+.inj-desc-title{font-size:14px;font-weight:700;margin-bottom:5px}
+.inj-desc-text{font-size:12px;color:var(--text2);line-height:1.6}
+.inj-scale-labels{display:flex;justify-content:space-between;margin-top:8px}
+.inj-scale-labels span{font-size:10px;color:var(--text3);font-weight:500}
+
+/* SLIDE 5 — STACK RESULT */
+.stack-res-card{background:var(--bg2);border-radius:var(--rxl);padding:20px;border:1px solid rgba(126,232,162,0.2);margin-bottom:14px}
+.stack-res-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--green);margin-bottom:14px}
+.stack-pep-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.stack-pep-row:last-child{border:none}
+.stack-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.stack-pep-name{font-size:14px;font-weight:700;flex:1}
+.stack-pep-dose{font-size:11px;color:var(--text2)}
+.stack-badge{font-size:9px;font-weight:700;padding:3px 7px;border-radius:100px}
+.stack-cost{display:flex;justify-content:space-between;align-items:center;background:var(--bg3);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.disclaimer{background:rgba(232,184,109,0.07);border:1px solid rgba(232,184,109,0.2);border-radius:var(--r);padding:12px 14px;font-size:12px;color:#fcd34d;line-height:1.6;margin-bottom:14px}
+.rebuild-btn{width:100%;padding:13px;background:transparent;border:1px solid var(--border2);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer;margin-top:8px}
+
+/* ── MAIN APP ── */
+#app{position:fixed;inset:0;display:none;flex-direction:column}
+#app.on{display:flex}
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;flex-direction:column;padding-bottom:calc(72px + var(--sb))}
+.screen.on{display:flex}
+
+/* TAB BAR */
+.tabbar{height:calc(58px + var(--sb));padding-bottom:var(--sb);background:rgba(15,14,12,0.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:0.5px solid var(--border2);display:flex;flex-shrink:0;position:relative;z-index:10}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding-top:6px}
+.tab-ic{font-size:21px;transition:transform 0.2s}
+.tab.on .tab-ic{transform:scale(1.12)}
+.tab-lb{font-size:10px;font-weight:600;color:var(--text3);transition:color 0.15s}
+.tab.on .tab-lb{color:var(--green)}
+.tab-dot{width:3px;height:3px;border-radius:50%;background:var(--green);margin-top:1px;opacity:0;transition:opacity 0.2s}
+.tab.on .tab-dot{opacity:1}
+
+/* SHARED LAYOUT */
+.safe-top{height:var(--st);flex-shrink:0}
+.hdr{padding:12px 20px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:900;letter-spacing:-0.6px}
+.hdr-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.hdr-btn{width:36px;height:36px;background:var(--bg3);border-radius:50%;border:0.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--text2);cursor:pointer;flex-shrink:0}
+.pad{padding:0 20px}
+
+/* CARDS */
+.card{background:var(--bg2);border-radius:var(--rl);padding:16px;margin-bottom:12px;border:0.5px solid var(--border)}
+.card-accent{border-color:rgba(126,232,162,0.2);background:linear-gradient(135deg,var(--bg2),var(--bg3))}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}
+.sec-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;letter-spacing:-0.2px}
+.sec-action{font-size:13px;font-weight:600;color:var(--green);cursor:pointer}
+.clbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--text3);margin-bottom:10px}
+
+/* HERO CARD */
+.today-hero{background:linear-gradient(145deg,var(--bg3),var(--bg2));border-radius:var(--rxl);padding:20px;margin-bottom:12px;border:0.5px solid rgba(126,232,162,0.1);position:relative;overflow:hidden}
+.today-hero::after{content:'';position:absolute;top:-50px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,rgba(126,232,162,0.07),transparent 70%)}
+.hero-greet{font-size:12px;color:var(--text3);margin-bottom:3px}
+.hero-date{font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:800;letter-spacing:-0.4px;margin-bottom:14px}
+.hero-cycle{font-size:11px;color:var(--text3);margin-bottom:6px}
+.prog-bar{height:4px;background:var(--bg4);border-radius:2px;margin-bottom:14px}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--green2))}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center}
+.stat-n{font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;letter-spacing:-1px}
+.stat-l{font-size:9px;color:var(--text3);margin-top:2px}
+
+/* DOSE ITEMS */
+.dose-item{background:var(--bg2);border-radius:var(--rl);padding:13px 14px;margin-bottom:9px;display:flex;gap:12px;align-items:center;border:0.5px solid var(--border);transition:opacity 0.2s}
+.dose-item.done{opacity:0.45}
+.dose-chk{width:38px;height:38px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;background:var(--bg3);font-size:15px;color:transparent;transition:all 0.2s;-webkit-tap-highlight-color:transparent}
+.dose-chk.on{background:var(--green);border-color:var(--green);color:#0f0e0c}
+.dose-chk:active{transform:scale(0.86)}
+.dose-body{flex:1;min-width:0}
+.dose-name{font-size:14px;font-weight:700}
+.dose-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.dose-timing{font-size:11px;margin-top:3px}
+.dose-timing.due{color:var(--green)}
+.dose-timing.late{color:var(--amber)}
+.dose-timing.done-t{color:var(--green)}
+.rm-btn{font-size:15px;color:var(--text3);cursor:pointer;padding:4px;flex-shrink:0;opacity:0.6}
+
+/* WEIGHT CARD */
+.w-card{background:var(--bg2);border-radius:var(--rl);padding:16px;margin-bottom:12px;border:0.5px solid var(--border)}
+.w-top{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.w-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:900;letter-spacing:-2px}
+.w-unit{font-size:14px;color:var(--text3)}
+.w-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;background:rgba(126,232,162,0.1);color:var(--green);border:1px solid rgba(126,232,162,0.2)}
+.w-goal{font-size:11px;color:var(--text3);margin-bottom:10px}
+.w-prog{height:5px;background:var(--bg4);border-radius:2.5px;margin-bottom:6px}
+.w-prog-fill{height:100%;border-radius:2.5px;background:linear-gradient(90deg,var(--green),var(--green2))}
+.w-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:12px}
+.sparkline{height:60px;width:100%}
+
+/* CHART */
+.chart-wrap{height:100px;display:flex;align-items:flex-end;gap:4px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar-bg{width:100%;background:var(--bg4);border-radius:5px;overflow:hidden;flex:1;position:relative;min-height:4px}
+.chart-bar-fill{width:100%;position:absolute;bottom:0;border-radius:5px;background:linear-gradient(to top,var(--green2),var(--green));transition:height 0.5s ease}
+.chart-lbl{font-size:9px;color:var(--text3);font-weight:500}
+
+/* INJECTION TRACKER */
+.inj-body-wrap{position:relative;width:100%;margin:0 auto}
+.inj-svg{width:100%;height:auto;display:block}
+.inj-log-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.inj-log-row:last-child{border:none}
+.inj-log-zone{font-weight:600}
+.inj-log-ago{font-size:11px;color:var(--text3)}
+.inj-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.inj-leg-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2)}
+.inj-leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* STACK TAB */
+.stack-card{background:var(--bg2);border-radius:var(--rl);padding:15px;margin-bottom:10px;border:0.5px solid var(--border);cursor:pointer;transition:border-color 0.15s}
+.stack-card:active{border-color:var(--green)}
+.stack-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.stack-card-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;letter-spacing:-0.2px}
+.stack-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.stack-tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px}
+.stack-peps{font-size:12px;color:var(--text2);line-height:1.6}
+.stack-meta{font-size:11px;color:var(--text3);margin-top:8px;display:flex;gap:12px}
+
+/* RESEARCH TAB */
+.pep-card{background:var(--bg2);border-radius:var(--rl);padding:14px;margin-bottom:9px;display:flex;gap:12px;align-items:center;border:0.5px solid var(--border);cursor:pointer;transition:border-color 0.15s}
+.pep-card:active{border-color:var(--green)}
+.pep-ic-box{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.pep-body{flex:1;min-width:0}
+.pep-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.pep-alias{font-size:11px;color:var(--text2);margin-bottom:6px}
+.pep-bars{display:flex;gap:8px}
+.pep-bar-wrap{flex:1}
+.pep-bar-lbl{font-size:9px;color:var(--text3);margin-bottom:3px}
+.pep-bar-bg{height:4px;background:var(--bg4);border-radius:2px}
+.pep-bar-fill{height:100%;border-radius:2px}
+.cat-filter{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;-ms-overflow-style:none}
+.cat-filter::-webkit-scrollbar{display:none}
+.cat-chip{background:var(--bg3);border:0.5px solid var(--border2);border-radius:100px;padding:7px 14px;font-size:12px;color:var(--text2);white-space:nowrap;cursor:pointer;transition:all 0.15s;flex-shrink:0}
+.cat-chip.on{background:var(--green);color:#0f0e0c;border-color:var(--green);font-weight:600}
+
+/* VENDOR TAB */
+.vendor-card{background:var(--bg2);border-radius:var(--rl);padding:16px;margin-bottom:12px;border:0.5px solid var(--border)}
+.vendor-card.feat{border-color:rgba(126,232,162,0.25);background:linear-gradient(135deg,var(--bg2),var(--bg3))}
+.vendor-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.vendor-logo{width:46px;height:46px;border-radius:10px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:0.5px solid var(--border2)}
+.vendor-name{font-size:15px;font-weight:700;margin-bottom:2px}
+.vendor-stars{color:var(--amber);font-size:13px;letter-spacing:1px}
+.vendor-rating{font-size:11px;color:var(--text3);margin-top:2px}
+.vendor-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.vendor-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+.vendor-review{background:var(--bg3);border-radius:var(--r);padding:11px 13px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:8px;border:0.5px solid var(--border)}
+.review-author{font-size:10px;color:var(--text3);margin-top:5px}
+
+/* PROFILE TAB */
+.p-hero{background:linear-gradient(145deg,var(--bg3),var(--bg2));border-radius:var(--rxl);padding:22px;margin-bottom:14px;border:0.5px solid rgba(126,232,162,0.1);text-align:center}
+.p-av{width:68px;height:68px;border-radius:50%;background:var(--bg4);border:2px solid rgba(126,232,162,0.3);display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:900;color:var(--green);margin:0 auto 12px}
+.p-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.4px}
+.p-goal{font-size:12px;color:var(--text2);margin-top:3px}
+.p-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.p-stat{background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center}
+.p-stat-n{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800}
+.p-stat-l{font-size:9px;color:var(--text3)}
+
+/* SETTINGS ROWS */
+.s-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:0.5px solid var(--border)}
+.s-row:last-child{border:none}
+.s-lbl{font-size:14px;font-weight:500}
+.s-val{font-size:13px;color:var(--text3)}
+.tgl{width:44px;height:25px;border-radius:12.5px;background:var(--bg4);border:none;cursor:pointer;position:relative;flex-shrink:0;transition:background 0.2s}
+.tgl.on{background:var(--green)}
+.tgl::after{content:'';width:19px;height:19px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.tgl.on::after{transform:translateX(19px)}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;display:none;align-items:flex-end}
+.overlay.on{display:flex}
+.sheet{background:var(--bg2);border-radius:26px 26px 0 0;padding:20px 20px;padding-bottom:calc(20px + var(--sb));width:100%;max-height:92vh;overflow-y:auto;border-top:0.5px solid var(--border2)}
+.sh-hdl{width:34px;height:4px;border-radius:2px;background:var(--bg4);margin:0 auto 18px}
+.sh-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.4px;margin-bottom:18px}
+
+/* FORMS */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:7px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:12px 14px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);outline:none;-webkit-appearance:none;transition:border-color 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+textarea{resize:none;min-height:80px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%236b6259' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* BUTTONS */
+.btn{width:100%;padding:13px;border-radius:var(--r);font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.15s;margin-bottom:8px}
+.btn:active{transform:scale(0.97)}
+.btn:last-child{margin-bottom:0}
+.btn-p{background:linear-gradient(135deg,var(--green),var(--green2));color:#0f0e0c;font-weight:700}
+.btn-o{background:var(--bg3);color:var(--text2);border:0.5px solid var(--border2)}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:10px;width:auto;margin-bottom:0}
+.btn-danger{background:rgba(242,139,122,0.12);color:var(--red);border:0.5px solid rgba(242,139,122,0.2)}
+
+/* BADGES */
+.bdg{display:inline-flex;font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px}
+.bdg-g{background:rgba(126,232,162,0.1);color:var(--green);border:1px solid rgba(126,232,162,0.2)}
+.bdg-a{background:rgba(232,184,109,0.1);color:var(--amber);border:1px solid rgba(232,184,109,0.2)}
+.bdg-r{background:rgba(242,139,122,0.1);color:var(--red);border:1px solid rgba(242,139,122,0.2)}
+.bdg-b{background:rgba(122,180,232,0.1);color:var(--blue);border:1px solid rgba(122,180,232,0.2)}
+.bdg-p{background:rgba(179,157,219,0.1);color:var(--purple);border:1px solid rgba(179,157,219,0.2)}
+
+/* TOAST */
+.toast{position:fixed;top:calc(var(--st) + 12px);left:50%;transform:translateX(-50%);background:var(--bg3);color:var(--text);padding:10px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:500;white-space:nowrap;border:0.5px solid var(--border2);box-shadow:0 8px 32px rgba(0,0,0,0.5);animation:tin 0.25s ease;pointer-events:none}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* EMPTY STATES */
+.empty{text-align:center;padding:44px 20px}
+.empty-ic{font-size:40px;margin-bottom:10px;opacity:0.4}
+.empty-title{font-size:16px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:18px}
+
+/* PEPTIDE CHIP — clickable inline */
+.pchip{color:var(--green);font-weight:600;cursor:pointer;border-bottom:1px dotted rgba(126,232,162,0.45);white-space:nowrap;display:inline}
+.pchip:active{opacity:0.7}
+
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,rgba(126,232,162,0.12),rgba(82,214,138,0.06));border:1px solid rgba(126,232,162,0.2);border-radius:var(--rl);padding:13px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.ib-text .ib-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.ib-text .ib-sub{font-size:11px;color:var(--text2)}
+
+/* PEP DETAIL SHEET */
+.pep-detail-hero{background:var(--bg3);border-radius:var(--rl);padding:18px;margin-bottom:14px}
+.pep-detail-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:900;letter-spacing:-0.5px;margin-bottom:4px}
+.pep-detail-alias{font-size:13px;color:var(--text2);margin-bottom:12px}
+.pep-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pep-stat-cell{background:var(--bg4);border-radius:10px;padding:10px}
+.pep-stat-cell-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.pep-stat-cell-val{font-size:13px;font-weight:600}
+.beg-note{background:var(--gl);border:1px solid rgba(126,232,162,0.2);border-radius:var(--r);padding:13px;margin-bottom:14px}
+.beg-note-lbl{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.beg-note-text{font-size:13px;line-height:1.65}
+
+/* JOURNAL STARS */
+.j-stars{display:flex;gap:6px}
+.j-star{font-size:26px;cursor:pointer;color:var(--bg4);transition:color 0.15s}
+.j-star.on{color:var(--amber)}
+
+/* AI CHAT (STACK BUILDER) */
+.ai-msgs{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;min-height:200px}
+.ai-msg{max-width:86%}
+.ai-msg.u{align-self:flex-end}
+.ai-msg.a{align-self:flex-start}
+.ai-bub{padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.55}
+.ai-msg.u .ai-bub{background:var(--green);color:#0f0e0c;border-bottom-right-radius:4px;font-weight:500}
+.ai-msg.a .ai-bub{background:var(--bg3);color:var(--text);border-bottom-left-radius:4px;border:0.5px solid var(--border2)}
+.ai-msg-t{font-size:10px;color:var(--text3);margin-top:4px;padding:0 4px}
+.ai-msg.u .ai-msg-t{text-align:right}
+.ai-in-row{padding:10px 16px;border-top:0.5px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.ai-in-wrap{flex:1;background:var(--bg3);border-radius:22px;padding:9px 15px;border:0.5px solid var(--border2);display:flex;align-items:center}
+.ai-in-wrap input{background:transparent;border:none;padding:0;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;width:100%}
+.ai-in-wrap input::placeholder{color:var(--text3)}
+.ai-send{width:38px;height:38px;border-radius:50%;background:var(--green);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:16px;color:#0f0e0c;transition:all 0.15s}
+.ai-send:active{background:var(--green2);transform:scale(0.88)}
+.ai-sugs{display:flex;gap:7px;overflow-x:auto;padding:8px 16px 0;scrollbar-width:none;flex-shrink:0}
+.ai-sugs::-webkit-scrollbar{display:none}
+.ai-sug{background:var(--bg3);border:0.5px solid var(--border2);border-radius:100px;padding:7px 13px;font-size:12px;color:var(--text2);white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all 0.15s}
+.ai-sug:active{background:var(--gl);border-color:var(--green);color:var(--green)}
+
+/* STAR RATING (vendor reviews) */
+.star-row{display:flex;gap:6px;margin:4px 0 10px}
+.star-btn{font-size:30px;cursor:pointer;color:var(--bg4);transition:color 0.15s;background:none;border:none;padding:0}
+.star-btn.on{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     ONBOARDING
+═══════════════════════════════════ -->
+<div id="ob">
+  <div class="ob-prog-wrap"><div class="ob-prog-bar" id="ob-bar" style="width:16%"></div></div>
+  <div class="ob-slides">
+
+    <!-- 0: HOME -->
+    <div class="ob-slide cur" id="sl-0">
+      <div class="logo-mark">PIN</div>
+      <div class="logo-sub">Peptide Intelligence Network</div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px">
+        <div class="hero-head">The smartest peptide companion <span>ever built.</span></div>
+        <div class="hero-sub">Track your cycle, build AI-powered stacks, explore the research, and connect with the peptide community — all in one place.</div>
+        <div class="feat-card">
+          <div class="feat-icon">⏱️</div>
+          <div><div class="feat-title">Protocol Tracker</div><div class="feat-desc">Plan your cycle, log every dose, build streaks, and never lose track of where you are in your protocol.</div></div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🧬</div>
+          <div><div class="feat-title">AI Stack Builder</div><div class="feat-desc">Describe your goals and get a fully personalized, research-backed peptide protocol in seconds.</div></div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔬</div>
+          <div><div class="feat-title">Research Hub</div><div class="feat-desc">40+ compounds with mechanisms, dosing, safety profiles, and real PubMed studies.</div></div>
+        </div>
+        <button class="skip-btn" id="skip-btn" onclick="enterApp('track')">Welcome back — Enter PIN →</button>
+      </div>
+    </div>
+
+    <!-- 1: AGE -->
+    <div class="ob-slide next" id="sl-1">
+      <div class="ob-q">How old are you?</div>
+      <div class="ob-hint">You must be 18 or older to use PIN. This app contains adult research chemical information.</div>
+      <input type="number" class="age-big" id="ob-age" placeholder="25" min="18" max="99" inputmode="numeric">
+      <div class="age-lbl">years old</div>
+      <div class="age-err" id="age-err">You must be 18 or older to use PIN.</div>
+      <div style="flex:1"></div>
+    </div>
+
+    <!-- 2: GOAL -->
+    <div class="ob-slide next" id="sl-2">
+      <div class="ob-q">What's your primary goal?</div>
+      <div class="ob-hint">We'll build your first personalized stack around this.</div>
+      <div class="ob-opts">
+        <div class="ob-opt" data-val="fat_loss" onclick="pickOpt(this,'goal')"><div class="ob-opt-ic">🔥</div><div><div class="ob-opt-title">Fat loss &amp; body composition</div><div class="ob-opt-sub">GLP-1s, AOD-9604, metabolic peptides</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="recovery" onclick="pickOpt(this,'goal')"><div class="ob-opt-ic">⚡</div><div><div class="ob-opt-title">Recovery &amp; healing</div><div class="ob-opt-sub">BPC-157, TB-500, tissue repair</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="performance" onclick="pickOpt(this,'goal')"><div class="ob-opt-ic">💪</div><div><div class="ob-opt-title">Performance &amp; muscle growth</div><div class="ob-opt-sub">GH peptides, IGF-1, anabolic support</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="cognitive" onclick="pickOpt(this,'goal')"><div class="ob-opt-ic">🧠</div><div><div class="ob-opt-title">Cognitive &amp; mental clarity</div><div class="ob-opt-sub">Semax, Selank, nootropic peptides</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="longevity" onclick="pickOpt(this,'goal')"><div class="ob-opt-ic">🌿</div><div><div class="ob-opt-title">Longevity &amp; anti-aging</div><div class="ob-opt-sub">Epithalon, thymic peptides, mitochondrial</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="hormonal" onclick="pickOpt(this,'goal')"><div class="ob-opt-ic">⚗️</div><div><div class="ob-opt-title">Hormonal optimization</div><div class="ob-opt-sub">Gonadorelin, PT-141, libido support</div></div><div class="ob-opt-check">✓</div></div>
+      </div>
+    </div>
+
+    <!-- 3: EXPERIENCE -->
+    <div class="ob-slide next" id="sl-3">
+      <div class="ob-q">Where are you in your peptide journey?</div>
+      <div class="ob-hint">This helps us calibrate recommendations and explanations to your level.</div>
+      <div class="ob-opts">
+        <div class="ob-opt" data-val="beginner" onclick="pickOpt(this,'exp')"><div class="ob-opt-ic">🌱</div><div><div class="ob-opt-title">New to peptides</div><div class="ob-opt-sub">Haven't used peptides yet — starting from scratch</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="some" onclick="pickOpt(this,'exp')"><div class="ob-opt-ic">🌿</div><div><div class="ob-opt-title">Some experience</div><div class="ob-opt-sub">Tried 1–3 peptides, understand the fundamentals</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="intermediate" onclick="pickOpt(this,'exp')"><div class="ob-opt-ic">🔬</div><div><div class="ob-opt-title">Experienced researcher</div><div class="ob-opt-sub">Run multiple protocols, comfortable with dosing and tracking</div></div><div class="ob-opt-check">✓</div></div>
+        <div class="ob-opt" data-val="advanced" onclick="pickOpt(this,'exp')"><div class="ob-opt-ic">🧬</div><div><div class="ob-opt-title">Advanced researcher</div><div class="ob-opt-sub">Deep expertise, complex stacks, years of hands-on research</div></div><div class="ob-opt-check">✓</div></div>
+      </div>
+    </div>
+
+    <!-- 4: ADMIN COMFORT -->
+    <div class="ob-slide next" id="sl-4">
+      <div class="ob-q">Administration experience</div>
+      <div class="ob-hint">Helps us suggest the right delivery routes for your protocol. No wrong answer.</div>
+      <div class="inj-scale" id="inj-scale">
+        <div class="inj-lvl" data-level="1" onclick="pickInj(this,1)">
+          <svg class="inj-syr" viewBox="0 0 24 24" fill="none"><rect x="10" y="4" width="4" height="14" rx="2" fill="currentColor" opacity="0.2"/><line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/><circle cx="12" cy="20" r="2" fill="currentColor" opacity="0.2"/></svg>
+          <div class="inj-n">1</div>
+        </div>
+        <div class="inj-lvl" data-level="2" onclick="pickInj(this,2)">
+          <svg class="inj-syr" viewBox="0 0 24 24" fill="none"><rect x="10" y="4" width="4" height="14" rx="2" fill="currentColor" opacity="0.4"/><line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/><circle cx="12" cy="20" r="2" fill="currentColor" opacity="0.4"/></svg>
+          <div class="inj-n">2</div>
+        </div>
+        <div class="inj-lvl" data-level="3" onclick="pickInj(this,3)">
+          <svg class="inj-syr" viewBox="0 0 24 24" fill="none"><rect x="10" y="4" width="4" height="14" rx="2" fill="currentColor" opacity="0.65"/><line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/><circle cx="12" cy="20" r="2" fill="currentColor" opacity="0.65"/></svg>
+          <div class="inj-n">3</div>
+        </div>
+        <div class="inj-lvl" data-level="4" onclick="pickInj(this,4)">
+          <svg class="inj-syr" viewBox="0 0 24 24" fill="none"><rect x="10" y="4" width="4" height="14" rx="2" fill="currentColor" opacity="0.82"/><line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/><circle cx="12" cy="20" r="2" fill="currentColor" opacity="0.82"/></svg>
+          <div class="inj-n">4</div>
+        </div>
+        <div class="inj-lvl" data-level="5" onclick="pickInj(this,5)">
+          <svg class="inj-syr" viewBox="0 0 24 24" fill="none"><rect x="10" y="4" width="4" height="14" rx="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="20" r="2" fill="currentColor"/></svg>
+          <div class="inj-n">5</div>
+        </div>
+      </div>
+      <div class="inj-scale-labels"><span>No experience</span><span>Daily user</span></div>
+      <div class="inj-desc-card" id="inj-desc-card">
+        <div class="inj-desc-title" id="inj-desc-title">Select your comfort level above</div>
+        <div class="inj-desc-text" id="inj-desc-text">We use this to suggest the safest and most appropriate administration routes for your protocol.</div>
+      </div>
+    </div>
+
+    <!-- 5: STACK RESULT -->
+    <div class="ob-slide next" id="sl-5">
+      <div style="margin-top:28px">
+        <div class="ob-q" style="margin-top:0">Your starter stack</div>
+        <div class="ob-hint" id="stack-sub-label">Built for your goals and experience level.</div>
+        <div class="stack-res-card">
+          <div class="stack-res-lbl">AI Recommended</div>
+          <div id="ob-stack-items"></div>
+        </div>
+        <div class="stack-cost">
+          <div><div style="font-size:11px;color:var(--text3)">Est. monthly cost</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;margin-top:2px" id="ob-cost">$180 – $240</div></div>
+          <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Cycle length</div><div style="font-size:14px;font-weight:600;margin-top:2px">12 weeks</div></div>
+        </div>
+        <div class="disclaimer">⚠️ Research chemicals for educational purposes only. Not FDA approved for human use. Always consult a qualified healthcare provider before starting any peptide protocol.</div>
+        <button class="rebuild-btn" onclick="buildObStack()">↺ Rebuild my stack</button>
+      </div>
+    </div>
+
+  </div>
+  <div class="ob-foot">
+    <button class="ob-back" id="ob-back-btn" onclick="obBack()" style="display:none">←</button>
+    <button class="ob-next" id="ob-next-btn" onclick="obNext()">Get started →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MAIN APP
+═══════════════════════════════════ -->
+<div id="app">
+  <div class="safe-top"></div>
+  <div class="screens">
+
+    <!-- TRACK -->
+    <div class="screen on" id="s-track">
+      <div class="hdr">
+        <div><div class="hdr-title">Track</div><div class="hdr-sub" id="track-sub">Your protocol today</div></div>
+        <div class="hdr-btn" onclick="openSh('sh-add-dose')">+</div>
+      </div>
+      <div class="pad">
+        <div id="install-banner"></div>
+        <div class="today-hero">
+          <div class="hero-greet" id="t-greet">Good morning</div>
+          <div class="hero-date" id="t-date">Today</div>
+          <div class="hero-cycle" id="t-cycle">Week 1 of 8</div>
+          <div class="prog-bar"><div class="prog-fill" id="t-prog" style="width:12%"></div></div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-n" id="t-s1" style="color:var(--green)">0</div><div class="stat-l">Dosed</div></div>
+            <div class="stat-box"><div class="stat-n" id="t-s2">0</div><div class="stat-l">Remaining</div></div>
+            <div class="stat-box"><div class="stat-n" id="t-s3" style="color:var(--amber)">0</div><div class="stat-l">Streak 🔥</div></div>
+          </div>
+        </div>
+        <div class="sec"><div class="sec-title">Today's protocol</div><div class="sec-action" onclick="openSh('sh-add-dose')">Add dose</div></div>
+        <div id="t-doses"></div>
+        <div class="sec"><div class="sec-title">Weight</div><div class="sec-action" onclick="openSh('sh-log-weight')">Log weight</div></div>
+        <div id="t-weight"></div>
+        <div class="sec"><div class="sec-title">Weekly check-in</div><div class="sec-action" onclick="openSh('sh-journal')">Log week</div></div>
+        <div class="card">
+          <div class="clbl">Energy · Sleep · Body · Mood</div>
+          <div class="chart-wrap" id="t-chart"></div>
+        </div>
+        <div class="sec"><div class="sec-title">Injection site tracker</div><div class="sec-action" onclick="openSh('sh-inj-log')">Log site</div></div>
+        <div class="card">
+          <div class="clbl">Tap a zone to log · Color shows recency</div>
+          <div id="inj-body-wrap"></div>
+          <div class="inj-legend">
+            <div class="inj-leg-item"><div class="inj-leg-dot" style="background:#f28b7a"></div>Used &lt;12h — rest needed</div>
+            <div class="inj-leg-item"><div class="inj-leg-dot" style="background:#e8b86d"></div>Used 12–36h — almost ready</div>
+            <div class="inj-leg-item"><div class="inj-leg-dot" style="background:var(--green)"></div>Ready to use</div>
+            <div class="inj-leg-item"><div class="inj-leg-dot" style="background:var(--bg4);border:1px solid var(--border2)"></div>Not yet logged</div>
+          </div>
+        </div>
+        <div class="sec"><div class="sec-title">Recent sites</div></div>
+        <div class="card" id="t-inj-log"><div style="font-size:13px;color:var(--text3)">No sites logged yet.</div></div>
+      </div>
+    </div>
+
+    <!-- STACK -->
+    <div class="screen" id="s-stack">
+      <div class="hdr">
+        <div><div class="hdr-title">Stack</div><div class="hdr-sub">Build and manage your protocols</div></div>
+        <div class="hdr-btn" onclick="openSh('sh-ai-builder')">+</div>
+      </div>
+      <div class="pad">
+        <div class="card card-accent" style="cursor:pointer;margin-bottom:16px" onclick="openSh('sh-ai-builder')">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="font-size:34px">🧬</div>
+            <div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;margin-bottom:3px">AI Stack Builder</div>
+              <div style="font-size:13px;color:var(--text2);line-height:1.5">Chat with PIN AI to build a personalized, research-backed peptide protocol for your goals.</div>
+            </div>
+          </div>
+        </div>
+        <div class="sec"><div class="sec-title">My stacks</div></div>
+        <div id="my-stacks"></div>
+        <div class="sec"><div class="sec-title">Community stacks</div></div>
+        <div id="community-stacks"></div>
+      </div>
+    </div>
+
+    <!-- RESEARCH -->
+    <div class="screen" id="s-research">
+      <div class="hdr">
+        <div><div class="hdr-title">Research</div><div class="hdr-sub" id="pep-count-lbl">40+ compounds documented</div></div>
+      </div>
+      <div class="pad">
+        <input type="text" id="pep-search" placeholder="Search peptides..." oninput="renderResearch()" style="border-radius:100px;margin-bottom:12px">
+        <div class="cat-filter" id="cat-filter"></div>
+        <div id="pep-list" style="margin-top:4px"></div>
+      </div>
+    </div>
+
+    <!-- VENDORS -->
+    <div class="screen" id="s-vendors">
+      <div class="hdr">
+        <div><div class="hdr-title">Vendors</div><div class="hdr-sub">Community-rated suppliers</div></div>
+        <div class="hdr-btn" onclick="openSh('sh-add-review')">+</div>
+      </div>
+      <div class="pad">
+        <div class="card" style="background:linear-gradient(135deg,rgba(126,232,162,0.06),var(--bg2));border-color:rgba(126,232,162,0.18);margin-bottom:14px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:5px">Community-driven directory</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6">Reviews are submitted by real users. PIN does not endorse any vendor or receive compensation. Always verify independently.</div>
+          <button class="btn btn-sm bdg-g" style="margin-top:12px;background:rgba(126,232,162,0.1);border:1px solid rgba(126,232,162,0.2);color:var(--green);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer" onclick="openSh('sh-add-review')">+ Submit a review</button>
+        </div>
+        <div id="vendor-list"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="s-profile">
+      <div class="hdr"><div class="hdr-title">Profile</div></div>
+      <div class="pad">
+        <div class="p-hero">
+          <div class="p-av" id="p-av">R</div>
+          <div class="p-name" id="p-name">Researcher</div>
+          <div class="p-goal" id="p-goal-lbl">Setting up your profile...</div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-n" id="p-s1" style="color:var(--green)">0</div><div class="p-stat-l">Doses</div></div>
+            <div class="p-stat"><div class="p-stat-n" id="p-s2" style="color:var(--amber)">0</div><div class="p-stat-l">Streak 🔥</div></div>
+            <div class="p-stat"><div class="p-stat-n" id="p-s3">0</div><div class="p-stat-l">Weeks</div></div>
+          </div>
+        </div>
+        <div class="sec"><div class="sec-title">Active protocol</div></div>
+        <div class="card" id="p-protocol"><div style="font-size:13px;color:var(--text3)">No doses added yet.</div></div>
+        <div class="sec"><div class="sec-title">Settings</div></div>
+        <div class="card">
+          <div class="s-row"><span class="s-lbl">Dose reminders</span><button class="tgl on" id="tgl-rem" onclick="toggleSetting('reminders',this)"></button></div>
+          <div class="s-row"><span class="s-lbl">Experience level</span>
+            <select id="sel-exp" onchange="saveSetting()" style="width:auto;background:transparent;border:none;color:var(--text3);font-size:13px;padding:0;outline:none">
+              <option value="beginner">Beginner</option><option value="some">Some exp.</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="s-row" style="cursor:pointer" onclick="openSh('sh-name')"><span class="s-lbl">Display name</span><span class="s-val" id="s-name-val">Researcher ›</span></div>
+          <div class="s-row" style="cursor:pointer" onclick="confirmReset()"><span class="s-lbl" style="color:var(--red)">Reset all data</span><span class="s-val">›</span></div>
+        </div>
+        <div class="sec"><div class="sec-title">About</div></div>
+        <div class="card">
+          <div class="s-row"><span class="s-lbl">Version</span><span class="s-val">4.0 PWA</span></div>
+          <div class="s-row" style="cursor:pointer" onclick="window.open('https://peptideintelligencenetwork.com','_blank')"><span class="s-lbl">PIN website</span><span class="s-val">›</span></div>
+          <div class="s-row" style="cursor:pointer" onclick="window.open('mailto:hello@peptideintelligencenetwork.com','_blank')"><span class="s-lbl">Send feedback</span><span class="s-val">›</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);text-align:center;padding:12px 0 8px;line-height:1.7">PIN is for educational and research purposes only.<br>Research chemicals not approved by FDA for human use.<br>Not medical advice.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <div class="tab on" id="tab-track" onclick="goTab('track')"><div class="tab-ic">⏱️</div><div class="tab-lb">Track</div><div class="tab-dot"></div></div>
+    <div class="tab" id="tab-stack" onclick="goTab('stack')"><div class="tab-ic">🧬</div><div class="tab-lb">Stack</div><div class="tab-dot"></div></div>
+    <div class="tab" id="tab-research" onclick="goTab('research')"><div class="tab-ic">🔬</div><div class="tab-lb">Research</div><div class="tab-dot"></div></div>
+    <div class="tab" id="tab-vendors" onclick="goTab('vendors')"><div class="tab-ic">🏪</div><div class="tab-lb">Vendors</div><div class="tab-dot"></div></div>
+    <div class="tab" id="tab-profile" onclick="goTab('profile')"><div class="tab-ic">👤</div><div class="tab-lb">Profile</div><div class="tab-dot"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SHEETS
+═══════════════════════════════════ -->
+
+<!-- ADD DOSE -->
+<div class="overlay" id="sh-add-dose" onclick="closeSh('sh-add-dose',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div class="sh-title">Add to protocol</div>
+  <div class="field"><label>Peptide</label>
+    <select id="d-pep" onchange="onPepChange()">
+      <option value="">Select peptide...</option>
+      <option>BPC-157</option><option>TB-500</option><option>GHK-Cu</option><option>KPV</option><option>CJC-1295</option><option>Ipamorelin</option><option>Sermorelin</option><option>GHRP-6</option><option>MK-677</option><option>AOD-9604</option><option>IGF-1 LR3</option><option>Semaglutide</option><option>Tirzepatide</option><option>Retatrutide</option><option>MOTS-c</option><option>Semax</option><option>Selank</option><option>Semax N-Acetyl</option><option>Selank N-Acetyl</option><option>Dihexa</option><option>Epithalon</option><option>Thymalin</option><option>Thymosin Alpha-1</option><option>DSIP</option><option>SS-31</option><option>PT-141</option><option>Kisspeptin-10</option><option>Oxytocin</option><option>Melanotan II</option><option>AICAR</option><option>Gonadorelin</option><option>VIP</option>
+      <option value="__custom">Custom peptide...</option>
+    </select>
+  </div>
+  <div id="d-custom-wrap" style="display:none" class="field"><label>Peptide name</label><input type="text" id="d-custom-name" placeholder="Enter name..."></div>
+  <div class="r2">
+    <div class="field"><label>Dose amount</label><input type="number" id="d-amt" placeholder="e.g. 250"></div>
+    <div class="field"><label>Unit</label><select id="d-unit"><option>mcg</option><option>mg</option><option>IU</option><option>ml</option><option>units</option></select></div>
+  </div>
+  <div class="r2">
+    <div class="field"><label>Route</label><select id="d-route"><option>SubQ</option><option>IM</option><option>Intranasal</option><option>Oral</option><option>Topical</option></select></div>
+    <div class="field"><label>Timing</label><select id="d-time"><option>Morning fasted</option><option>Pre-workout</option><option>Post-workout</option><option>Pre-sleep</option><option>With meal</option><option>As needed</option></select></div>
+  </div>
+  <div class="field"><label>Frequency</label>
+    <select id="d-freq"><option>Daily</option><option>Twice daily</option><option>3x daily</option><option>Every other day</option><option>3x per week</option><option>Twice weekly</option><option>Once weekly</option><option>As needed</option></select>
+  </div>
+  <div class="field"><label>Notes (optional)</label><input type="text" id="d-notes" placeholder="e.g. with TB-500 for healing stack"></div>
+  <button class="btn btn-p" onclick="addDose()">Add to protocol</button>
+  <button class="btn btn-o" onclick="closeSh('sh-add-dose',null)">Cancel</button>
+</div>
+</div>
+
+<!-- LOG WEIGHT -->
+<div class="overlay" id="sh-log-weight" onclick="closeSh('sh-log-weight',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div class="sh-title">Log weight</div>
+  <div class="r2">
+    <div class="field"><label>Current weight</label><input type="number" id="w-current" placeholder="187" step="0.1" inputmode="decimal"></div>
+    <div class="field"><label>Unit</label><select id="w-unit"><option>lbs</option><option>kg</option></select></div>
+  </div>
+  <div class="field"><label>Goal weight (optional)</label><input type="number" id="w-goal" placeholder="180" step="0.1" inputmode="decimal"></div>
+  <div class="field"><label>Notes (optional)</label><input type="text" id="w-notes" placeholder="e.g. morning, fasted"></div>
+  <button class="btn btn-p" onclick="logWeight()">Save</button>
+  <button class="btn btn-o" onclick="closeSh('sh-log-weight',null)">Cancel</button>
+</div>
+</div>
+
+<!-- JOURNAL -->
+<div class="overlay" id="sh-journal" onclick="closeSh('sh-journal',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div class="sh-title">Weekly check-in</div>
+  <div style="font-size:13px;color:var(--text2);margin-bottom:18px">Rate how this week felt on your protocol. 1 = poor, 5 = excellent.</div>
+  <div id="j-metrics"></div>
+  <div class="field"><label>Side effects or observations</label><textarea id="j-effects" placeholder="Any side effects, symptoms, or changes you noticed..."></textarea></div>
+  <div class="field"><label>Results this week</label><textarea id="j-results" placeholder="What progress or changes did you observe?"></textarea></div>
+  <button class="btn btn-p" onclick="saveJournal()">Save check-in</button>
+  <button class="btn btn-o" onclick="closeSh('sh-journal',null)">Cancel</button>
+</div>
+</div>
+
+<!-- INJECTION SITE LOG -->
+<div class="overlay" id="sh-inj-log" onclick="closeSh('sh-inj-log',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div class="sh-title">Log injection site</div>
+  <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Select the zone you just used. PIN tracks rest windows and warns you if a site needs more recovery time.</div>
+  <div class="field"><label>Compound used</label>
+    <select id="inj-pep"><option value="">Select compound...</option><option>BPC-157</option><option>TB-500</option><option>CJC-1295</option><option>Ipamorelin</option><option>Semaglutide</option><option>Tirzepatide</option><option>Retatrutide</option><option>Epithalon</option><option>PT-141</option><option>MOTS-c</option><option>Thymalin</option><option>SS-31</option><option>Other</option></select>
+  </div>
+  <div class="field"><label>Route</label>
+    <select id="inj-route"><option value="SubQ">SubQ (subcutaneous)</option><option value="IM">IM (intramuscular)</option></select>
+  </div>
+  <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Select zone</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px" id="inj-zone-grid"></div>
+  <button class="btn btn-p" onclick="logInjSite()">Log injection</button>
+  <button class="btn btn-o" onclick="closeSh('sh-inj-log',null)">Cancel</button>
+</div>
+</div>
+
+<!-- AI STACK BUILDER -->
+<div class="overlay" id="sh-ai-builder" onclick="closeSh('sh-ai-builder',event)">
+<div class="sheet" style="display:flex;flex-direction:column;max-height:88vh;padding-bottom:0">
+  <div class="sh-hdl"></div>
+  <div class="sh-title" style="padding:0 0 0 0;margin-bottom:10px">AI Stack Builder</div>
+  <div class="ai-msgs" id="ai-msgs"></div>
+  <div class="ai-sugs" id="ai-sugs"></div>
+  <div class="ai-in-row">
+    <div class="ai-in-wrap"><input type="text" id="ai-input" placeholder="Describe your goals..." onkeydown="if(event.key==='Enter')sendAI()"></div>
+    <button class="ai-send" onclick="sendAI()">→</button>
+  </div>
+  <div style="height:calc(var(--sb) + 10px)"></div>
+</div>
+</div>
+
+<!-- PEPTIDE DETAIL -->
+<div class="overlay" id="sh-pep-detail" onclick="closeSh('sh-pep-detail',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div id="pep-detail-content"></div>
+  <button class="btn btn-p" onclick="addPepFromDetail()">Add to protocol</button>
+  <button class="btn btn-o" onclick="closeSh('sh-pep-detail',null)">Close</button>
+</div>
+</div>
+
+<!-- ADD VENDOR REVIEW -->
+<div class="overlay" id="sh-add-review" onclick="closeSh('sh-add-review',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div class="sh-title">Submit vendor review</div>
+  <div class="field"><label>Vendor name</label><input type="text" id="rv-vendor" placeholder="e.g. PeptidesUSA"></div>
+  <div class="field"><label>Your rating</label>
+    <div class="star-row" id="rv-stars">
+      <button class="star-btn" onclick="setRating(1)" id="rv-s1">★</button>
+      <button class="star-btn" onclick="setRating(2)" id="rv-s2">★</button>
+      <button class="star-btn" onclick="setRating(3)" id="rv-s3">★</button>
+      <button class="star-btn" onclick="setRating(4)" id="rv-s4">★</button>
+      <button class="star-btn" onclick="setRating(5)" id="rv-s5">★</button>
+    </div>
+  </div>
+  <div class="r2">
+    <div class="field"><label>Shipping</label><select id="rv-ship"><option>Fast (1–3 days)</option><option>Normal (3–7 days)</option><option>Slow (7+ days)</option><option>International</option></select></div>
+    <div class="field"><label>Quality</label><select id="rv-qual"><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select></div>
+  </div>
+  <div class="field"><label>Compounds ordered</label><input type="text" id="rv-peps" placeholder="e.g. BPC-157, TB-500"></div>
+  <div class="field"><label>Your review</label><textarea id="rv-text" placeholder="Share your honest experience — quality, purity, customer service, packaging..."></textarea></div>
+  <div class="field"><label>Username (optional)</label><input type="text" id="rv-user" placeholder="Anonymous"></div>
+  <button class="btn btn-p" onclick="submitReview()">Submit review</button>
+  <button class="btn btn-o" onclick="closeSh('sh-add-review',null)">Cancel</button>
+</div>
+</div>
+
+<!-- CHANGE NAME -->
+<div class="overlay" id="sh-name" onclick="closeSh('sh-name',event)">
+<div class="sheet">
+  <div class="sh-hdl"></div>
+  <div class="sh-title">Display name</div>
+  <div class="field"><label>Your name or username</label><input type="text" id="name-inp" placeholder="Researcher"></div>
+  <button class="btn btn-p" onclick="saveName()">Save</button>
+  <button class="btn btn-o" onclick="closeSh('sh-name',null)">Cancel</button>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+var S = {
+  doses:    JSON.parse(localStorage.getItem('pin_doses')   || '[]'),
+  weights:  JSON.parse(localStorage.getItem('pin_weights') || '[]'),
+  journal:  JSON.parse(localStorage.getItem('pin_journal') || '[]'),
+  stacks:   JSON.parse(localStorage.getItem('pin_stacks')  || '[]'),
+  reviews:  JSON.parse(localStorage.getItem('pin_reviews') || '[]'),
+  inj:      JSON.parse(localStorage.getItem('pin_inj')     || '[]'),
+  settings: JSON.parse(localStorage.getItem('pin_settings')|| '{"reminders":true,"exp":"beginner","name":"Researcher"}'),
+  profile:  JSON.parse(localStorage.getItem('pin_profile') || '{"goal":"","exp":"","admin":0,"age":0}'),
+  streak:   parseInt(localStorage.getItem('pin_streak')    || '0'),
+  totalLogged: parseInt(localStorage.getItem('pin_total_logged') || '0'),
+  onboarded: localStorage.getItem('pin_onboarded') === '1'
+};
+var todayKey = 'pin_log_' + new Date().toDateString();
+var todayLog = JSON.parse(localStorage.getItem(todayKey) || '{}');
+
+function persist() {
+  localStorage.setItem('pin_doses',    JSON.stringify(S.doses));
+  localStorage.setItem('pin_weights',  JSON.stringify(S.weights));
+  localStorage.setItem('pin_journal',  JSON.stringify(S.journal));
+  localStorage.setItem('pin_stacks',   JSON.stringify(S.stacks));
+  localStorage.setItem('pin_reviews',  JSON.stringify(S.reviews));
+  localStorage.setItem('pin_inj',      JSON.stringify(S.inj));
+  localStorage.setItem('pin_settings', JSON.stringify(S.settings));
+  localStorage.setItem('pin_profile',  JSON.stringify(S.profile));
+  localStorage.setItem('pin_streak',   String(S.streak));
+  localStorage.setItem('pin_total_logged', String(S.totalLogged));
+  localStorage.setItem(todayKey,       JSON.stringify(todayLog));
+}
+
+// ════════════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════════════
+function toast(msg) {
+  var old = document.querySelector('.toast');
+  if (old) old.remove();
+  var el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function() { if (el.parentNode) el.remove(); }, 2600);
+}
+
+function openSh(id) {
+  document.getElementById(id).classList.add('on');
+  if (id === 'sh-journal') buildJMetrics();
+  if (id === 'sh-inj-log') buildInjGrid();
+  if (id === 'sh-ai-builder') initAI();
+}
+
+function closeSh(id, e) {
+  if (e === null || e.target.id === id) {
+    document.getElementById(id).classList.remove('on');
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// ONBOARDING
+// ════════════════════════════════════════════════════════════
+var obStep = 0;
+var obTotalSteps = 6;
+var picks = { goal: '', exp: '', admin: 0 };
+
+function obUpdateUI() {
+  var pct = ((obStep + 1) / obTotalSteps) * 100;
+  document.getElementById('ob-bar').style.width = pct + '%';
+  document.getElementById('ob-back-btn').style.display = obStep > 0 ? 'flex' : 'none';
+  var btn = document.getElementById('ob-next-btn');
+  if (obStep === 0 && S.onboarded) btn.textContent = 'Get started \u2192';
+  else if (obStep === 0) btn.textContent = 'Get started \u2192';
+  else if (obStep === obTotalSteps - 1) btn.textContent = 'Enter PIN \u2192';
+  else btn.textContent = 'Continue \u2192';
+}
+
+function showSlide(idx) {
+  document.querySelectorAll('.ob-slide').forEach(function(s, i) {
+    s.className = 'ob-slide ' + (i === idx ? 'cur' : i < idx ? 'prev' : 'next');
+  });
+}
+
+function pickOpt(el, key) {
+  el.parentElement.querySelectorAll('.ob-opt').forEach(function(o) { o.classList.remove('sel'); });
+  el.classList.add('sel');
+  picks[key] = el.getAttribute('data-val');
+}
+
+var injLevel = 0;
+var INJ_DESCS = {
+  1: {title: 'No experience yet', text: 'No problem. We will only recommend oral, intranasal, or topical compounds. No administration required to get started.'},
+  2: {title: 'Aware but not tried yet', text: 'You know SubQ exists but have not done it yet. We will show you beginner-safe routes and guide you through the process when ready.'},
+  3: {title: 'Learning — open to it', text: 'You are open to SubQ administration. We will include guided options with clear beginner instructions.'},
+  4: {title: 'Comfortable with SubQ', text: 'You regularly self-administer subcutaneous doses. Full range of SubQ and intranasal compounds available.'},
+  5: {title: 'Daily user', text: 'Experienced with SubQ and IM. All administration routes unlocked — full compound library available to you.'}
+};
+
+function pickInj(el, level) {
+  document.querySelectorAll('.inj-lvl').forEach(function(o) { o.classList.remove('sel'); });
+  el.classList.add('sel');
+  injLevel = level;
+  picks.admin = level;
+  var d = INJ_DESCS[level];
+  document.getElementById('inj-desc-title').textContent = d.title;
+  document.getElementById('inj-desc-text').textContent = d.text;
+  document.getElementById('inj-desc-card').classList.add('lit');
+}
+
+function obNext() {
+  if (obStep === 0) {
+    if (S.onboarded) { enterApp('track'); return; }
+    obStep = 1; showSlide(1); obUpdateUI(); return;
+  }
+  if (obStep === 1) {
+    var age = parseInt(document.getElementById('ob-age').value);
+    document.getElementById('age-err').style.display = 'none';
+    if (!age || age < 18) { document.getElementById('age-err').style.display = 'block'; return; }
+    S.profile.age = age;
+    obStep = 2; showSlide(2); obUpdateUI(); return;
+  }
+  if (obStep === 2) {
+    if (!picks.goal) { toast('Please select a goal'); return; }
+    S.profile.goal = picks.goal;
+    obStep = 3; showSlide(3); obUpdateUI(); return;
+  }
+  if (obStep === 3) {
+    if (!picks.exp) { toast('Please select your experience level'); return; }
+    S.profile.exp = picks.exp;
+    S.settings.exp = picks.exp;
+    obStep = 4; showSlide(4); obUpdateUI(); return;
+  }
+  if (obStep === 4) {
+    if (!injLevel) { toast('Please select your administration experience (1–5)'); return; }
+    S.profile.admin = injLevel;
+    buildObStack();
+    obStep = 5; showSlide(5); obUpdateUI(); return;
+  }
+  if (obStep === 5) {
+    S.onboarded = true;
+    localStorage.setItem('pin_onboarded', '1');
+    persist();
+    enterApp('track');
+  }
+}
+
+function obBack() {
+  if (obStep > 0) { obStep--; showSlide(obStep); obUpdateUI(); }
+}
+
+// ── STARTER STACKS ──
+var STARTER_STACKS = {
+  fat_loss: {
+    label: 'Fat Loss & Metabolic',
+    items: [
+      {name:'Semaglutide', dose:'0.25mg/wk', route:'SubQ', cat:'Metabolic', catCol:'#e8c46d', catBg:'#2e1a0a', noAdmin: false},
+      {name:'AOD-9604',    dose:'300mcg/day', route:'SubQ', cat:'GH Axis',  catCol:'#7ab4e8', catBg:'#0a1a2e', noAdmin: false},
+      {name:'MOTS-c',      dose:'5mg 3x/wk', route:'SubQ', cat:'Metabolic',catCol:'#e8c46d', catBg:'#2e1a0a', noAdmin: false}
+    ],
+    cost: '$180 – $240', noAdminItems: [{name:'Semaglutide', dose:'0.25mg/wk', route:'Oral', cat:'Metabolic', catCol:'#e8c46d', catBg:'#2e1a0a'}]
+  },
+  recovery: {
+    label: 'Healing & Recovery',
+    items: [
+      {name:'BPC-157', dose:'250mcg/day', route:'SubQ or Oral', cat:'Healing', catCol:'#7ee8a2', catBg:'#0a2e1a', noAdmin: true},
+      {name:'TB-500',  dose:'2mg 2x/wk',  route:'SubQ',         cat:'Healing', catCol:'#7ee8a2', catBg:'#0a2e1a', noAdmin: false},
+      {name:'GHK-Cu',  dose:'1mg/day',    route:'SubQ or Topical', cat:'Healing', catCol:'#7ee8a2', catBg:'#0a2e1a', noAdmin: true}
+    ],
+    cost: '$80 – $140', noAdminItems: [{name:'BPC-157', dose:'250mcg/day', route:'Oral', cat:'Healing', catCol:'#7ee8a2', catBg:'#0a2e1a'},{name:'GHK-Cu', dose:'1mg/day', route:'Topical', cat:'Healing', catCol:'#7ee8a2', catBg:'#0a2e1a'}]
+  },
+  performance: {
+    label: 'Performance & GH',
+    items: [
+      {name:'CJC-1295',  dose:'1mg/wk',      route:'SubQ', cat:'GH Axis', catCol:'#7ab4e8', catBg:'#0a1a2e', noAdmin:false},
+      {name:'Ipamorelin',dose:'250mcg/night', route:'SubQ', cat:'GH Axis', catCol:'#7ab4e8', catBg:'#0a1a2e', noAdmin:false},
+      {name:'BPC-157',   dose:'250mcg/day',  route:'SubQ', cat:'Healing', catCol:'#7ee8a2', catBg:'#0a2e1a', noAdmin:false}
+    ],
+    cost: '$120 – $180', noAdminItems: [{name:'MK-677', dose:'10mg/day', route:'Oral', cat:'GH Axis', catCol:'#7ab4e8', catBg:'#0a1a2e'}]
+  },
+  cognitive: {
+    label: 'Cognitive & Focus',
+    items: [
+      {name:'Semax',  dose:'400mcg/day', route:'Intranasal', cat:'Cognitive', catCol:'#b39ddb', catBg:'#1a0a2e', noAdmin:true},
+      {name:'Selank', dose:'300mcg/day', route:'Intranasal', cat:'Cognitive', catCol:'#b39ddb', catBg:'#1a0a2e', noAdmin:true},
+      {name:'BPC-157',dose:'250mcg/day', route:'Oral',       cat:'Healing',  catCol:'#7ee8a2', catBg:'#0a2e1a', noAdmin:true}
+    ],
+    cost: '$70 – $110', noAdminItems: []
+  },
+  longevity: {
+    label: 'Longevity Protocol',
+    items: [
+      {name:'Epithalon',       dose:'5mg/day x10d', route:'SubQ', cat:'Longevity', catCol:'#86efac', catBg:'#0a2e0a', noAdmin:false},
+      {name:'Thymalin',        dose:'5mg/day x10d', route:'SubQ', cat:'Longevity', catCol:'#86efac', catBg:'#0a2e0a', noAdmin:false},
+      {name:'Thymosin Alpha-1',dose:'1.6mg 2x/wk',  route:'SubQ', cat:'Longevity', catCol:'#86efac', catBg:'#0a2e0a', noAdmin:false}
+    ],
+    cost: '$200 – $320', noAdminItems: []
+  },
+  hormonal: {
+    label: 'Hormonal Optimization',
+    items: [
+      {name:'PT-141',      dose:'0.5mg as needed', route:'SubQ', cat:'Sexual', catCol:'#fda4af', catBg:'#2e0a1a', noAdmin:false},
+      {name:'Gonadorelin', dose:'100mcg 3x/wk',    route:'SubQ', cat:'Hormonal', catCol:'#7ab4e8', catBg:'#0a1a2e', noAdmin:false},
+      {name:'Kisspeptin-10',dose:'5mcg/kg',         route:'SubQ', cat:'Hormonal', catCol:'#7ab4e8', catBg:'#0a1a2e', noAdmin:false}
+    ],
+    cost: '$130 – $200', noAdminItems: []
+  }
+};
+
+function buildObStack() {
+  var goal = S.profile.goal || 'recovery';
+  var admin = S.profile.admin || 0;
+  var data = STARTER_STACKS[goal] || STARTER_STACKS['recovery'];
+  var noInject = admin <= 1;
+  var items = noInject && data.noAdminItems && data.noAdminItems.length ? data.noAdminItems : data.items;
+  var html = '';
+  items.forEach(function(p) {
+    html += '<div class="stack-pep-row">';
+    html += '<div class="stack-dot" style="background:' + p.catCol + '"></div>';
+    html += '<div class="stack-pep-name">' + p.name + '</div>';
+    html += '<div class="stack-pep-dose">' + p.dose + ' · ' + p.route + '</div>';
+    html += '<span class="stack-badge" style="background:' + p.catBg + ';color:' + p.catCol + '">' + p.cat + '</span>';
+    html += '</div>';
+  });
+  document.getElementById('ob-stack-items').innerHTML = html;
+  document.getElementById('ob-cost').textContent = data.cost;
+  var goalLabels = {fat_loss:'fat loss',recovery:'recovery',performance:'performance',cognitive:'cognitive',longevity:'longevity',hormonal:'hormonal'};
+  document.getElementById('stack-sub-label').textContent = 'Built for ' + (goalLabels[goal]||goal) + ' · ' + (S.profile.exp||'beginner') + ' level.';
+  // Save as first stack
+  S.stacks = S.stacks.filter(function(s) { return s.id !== 'ob_stack'; });
+  S.stacks.unshift({
+    id: 'ob_stack',
+    name: data.label + ' Starter Stack',
+    goal: goal,
+    peptides: items.map(function(p) { return p.name + ' — ' + p.dose + ' · ' + p.route; }),
+    created: new Date().toLocaleDateString(),
+    ai: false
+  });
+  persist();
+}
+
+// ════════════════════════════════════════════════════════════
+// APP NAVIGATION
+// ════════════════════════════════════════════════════════════
+function enterApp(tab) {
+  document.getElementById('ob').classList.add('hidden');
+  var appEl = document.getElementById('app');
+  appEl.classList.add('on');
+  renderAll();
+  goTab(tab || 'track');
+}
+
+function goTab(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('on'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('on'); });
+  var scr = document.getElementById('s-' + id);
+  var tab = document.getElementById('tab-' + id);
+  if (scr) scr.classList.add('on');
+  if (tab) tab.classList.add('on');
+}
+
+function renderAll() {
+  renderTrack();
+  renderStack();
+  renderResearch();
+  renderVendors();
+  renderProfile();
+}
+
+// ════════════════════════════════════════════════════════════
+// TRACK TAB
+// ════════════════════════════════════════════════════════════
+function renderTrack() {
+  var now = new Date();
+  var h = now.getHours();
+  document.getElementById('t-greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('t-date').textContent = now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+
+  // Cycle progress
+  var cycleWeek = Math.min(8, Math.max(1, Math.ceil((Date.now() - new Date(S.profile.startDate || Date.now()).getTime()) / (7*86400000)) + 1));
+  document.getElementById('t-cycle').textContent = 'Cycle — Week ' + cycleWeek + ' of 8';
+  document.getElementById('t-prog').style.width = Math.round((cycleWeek/8)*100) + '%';
+
+  // Stats
+  var dosed = 0;
+  for (var k in todayLog) { if (todayLog[k]) dosed++; }
+  document.getElementById('t-s1').textContent = dosed;
+  document.getElementById('t-s2').textContent = Math.max(0, S.doses.length - dosed);
+  document.getElementById('t-s3').textContent = S.streak;
+  document.getElementById('track-sub').textContent = S.doses.length ? S.doses.length + ' compound' + (S.doses.length !== 1 ? 's' : '') + ' in protocol' : 'No doses yet — tap + to add';
+
+  // Install banner
+  var ib = document.getElementById('install-banner');
+  if (!window.matchMedia('(display-mode: standalone)').matches && !localStorage.getItem('pin_ib_closed')) {
+    ib.innerHTML = '<div class="install-banner"><div style="flex:1"><div class="ib-text"><div class="ib-title">Add PIN to your home screen</div><div class="ib-sub">Tap Share → Add to Home Screen in Safari</div></div></div><div onclick="localStorage.setItem(\'pin_ib_closed\',\'1\');document.getElementById(\'install-banner\').innerHTML=\'\'" style="font-size:18px;cursor:pointer;color:var(--text3)">×</div></div>';
+  }
+
+  // Doses
+  var dl = document.getElementById('t-doses');
+  if (!S.doses.length) {
+    dl.innerHTML = '<div class="empty"><div class="empty-ic">⏱️</div><div class="empty-title">No doses in protocol</div><div class="empty-sub">Add your first compound to start tracking your cycle and building your streak.</div><button class="btn btn-p" style="max-width:200px;margin:0 auto" onclick="openSh(\'sh-add-dose\')">Add first dose</button></div>';
+  } else {
+    var html = '';
+    S.doses.forEach(function(d, i) {
+      var done = !!todayLog[i];
+      html += '<div class="dose-item' + (done ? ' done' : '') + '">';
+      html += '<div class="dose-chk' + (done ? ' on' : '') + '" onclick="toggleDose(' + i + ')">' + (done ? '✓' : '') + '</div>';
+      html += '<div class="dose-body">';
+      html += '<div class="dose-name">' + linkPeps(d.pep) + '</div>';
+      html += '<div class="dose-meta">' + d.amt + d.unit + ' · ' + d.route + (d.notes ? ' · ' + d.notes : '') + '</div>';
+      html += '<div class="dose-timing ' + (done ? 'done-t' : 'due') + '">' + (done ? '✓ Logged today' : '⏰ ' + d.time) + '</div>';
+      html += '</div>';
+      html += '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">';
+      html += '<span class="bdg bdg-g" style="font-size:9px">' + d.freq + '</span>';
+      html += '<div class="rm-btn" onclick="removeDose(' + i + ')">✕</div>';
+      html += '</div></div>';
+    });
+    dl.innerHTML = html;
+  }
+
+  // Weight
+  renderWeight();
+
+  // Chart
+  renderChart();
+
+  // Injection tracker
+  renderInjTracker();
+}
+
+function toggleDose(i) {
+  var was = !!todayLog[i];
+  todayLog[i] = !was;
+  if (!was) {
+    S.totalLogged++;
+    localStorage.setItem('pin_total_logged', String(S.totalLogged));
+    var allDone = S.doses.length > 0 && S.doses.every(function(_, j) { return !!todayLog[j]; });
+    if (allDone) { S.streak++; toast('🔥 All dosed! Streak: ' + S.streak + ' days'); }
+    else { toast('✓ ' + S.doses[i].pep + ' logged'); }
+  }
+  persist();
+  renderTrack();
+}
+
+function removeDose(i) {
+  if (!confirm('Remove ' + S.doses[i].pep + ' from protocol?')) return;
+  S.doses.splice(i, 1);
+  delete todayLog[i];
+  persist();
+  renderTrack();
+  toast('Removed');
+}
+
+function onPepChange() {
+  var v = document.getElementById('d-pep').value;
+  document.getElementById('d-custom-wrap').style.display = v === '__custom' ? 'block' : 'none';
+}
+
+function addDose() {
+  var pepSel = document.getElementById('d-pep').value;
+  var pep = pepSel === '__custom' ? document.getElementById('d-custom-name').value.trim() : pepSel;
+  var amt = document.getElementById('d-amt').value.trim();
+  var unit = document.getElementById('d-unit').value;
+  var route = document.getElementById('d-route').value;
+  var time = document.getElementById('d-time').value;
+  var freq = document.getElementById('d-freq').value;
+  var notes = document.getElementById('d-notes').value.trim();
+  if (!pep || !amt) { toast('Please enter a peptide and dose amount'); return; }
+  if (!S.profile.startDate) { S.profile.startDate = new Date().toISOString(); }
+  S.doses.push({pep:pep, amt:amt, unit:unit, route:route, time:time, freq:freq, notes:notes, added:new Date().toISOString()});
+  persist();
+  closeSh('sh-add-dose', null);
+  ['d-pep','d-amt','d-notes','d-custom-name'].forEach(function(id) { var el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('d-custom-wrap').style.display = 'none';
+  renderTrack();
+  toast('✓ ' + pep + ' added to protocol');
+}
+
+var selectedPepDetail = '';
+function addPepFromDetail() {
+  if (!selectedPepDetail) return;
+  closeSh('sh-pep-detail', null);
+  document.getElementById('d-pep').value = selectedPepDetail;
+  openSh('sh-add-dose');
+}
+
+// ── WEIGHT ──
+function renderWeight() {
+  var el = document.getElementById('t-weight');
+  if (!S.weights.length) {
+    el.innerHTML = '<div class="card" style="text-align:center;padding:20px"><div style="font-size:13px;color:var(--text3);margin-bottom:12px">No weight logged yet</div><button class="btn btn-p btn-sm" style="margin:0 auto" onclick="openSh(\'sh-log-weight\')">Log first weight</button></div>';
+    return;
+  }
+  var latest = S.weights[0];
+  var first = S.weights[S.weights.length - 1];
+  var diff = parseFloat((first.val - latest.val).toFixed(1));
+  var goalW = latest.goal || first.goal || null;
+  var html = '<div class="w-card">';
+  html += '<div class="w-top"><div class="w-num">' + latest.val + '</div><div class="w-unit">' + latest.unit + '</div>';
+  if (diff > 0) html += '<div class="w-badge">↓ ' + diff + ' ' + latest.unit + '</div>';
+  html += '</div>';
+  if (goalW) {
+    var progress = Math.min(100, Math.round(((first.val - latest.val) / (first.val - goalW)) * 100));
+    if (progress < 0) progress = 0;
+    html += '<div class="w-goal">Goal: ' + goalW + ' ' + latest.unit + ' · Start: ' + first.val + '</div>';
+    html += '<div class="w-prog"><div class="w-prog-fill" style="width:' + progress + '%"></div></div>';
+    html += '<div class="w-labels"><span>Start ' + first.val + '</span><span>Goal ' + goalW + '</span></div>';
+  }
+  // Sparkline
+  if (S.weights.length > 1) {
+    var vals = S.weights.slice(0, 8).reverse().map(function(w) { return w.val; });
+    var minV = Math.min.apply(null, vals);
+    var maxV = Math.max.apply(null, vals);
+    var range = maxV - minV || 1;
+    var W = 300; var H = 50; var pts = '';
+    vals.forEach(function(v, i) {
+      var x = (i / (vals.length - 1)) * (W - 10) + 5;
+      var y = H - ((v - minV) / range) * (H - 10) - 5;
+      pts += x + ',' + y + ' ';
+    });
+    html += '<svg class="sparkline" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><polyline points="' + pts.trim() + '" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function logWeight() {
+  var val = parseFloat(document.getElementById('w-current').value);
+  var unit = document.getElementById('w-unit').value;
+  var goal = parseFloat(document.getElementById('w-goal').value) || null;
+  var notes = document.getElementById('w-notes').value.trim();
+  if (!val || isNaN(val)) { toast('Please enter a weight'); return; }
+  S.weights.unshift({val:val, unit:unit, goal:goal, notes:notes, ts:Date.now(), date:new Date().toLocaleDateString()});
+  persist();
+  closeSh('sh-log-weight', null);
+  document.getElementById('w-current').value = '';
+  document.getElementById('w-goal').value = '';
+  document.getElementById('w-notes').value = '';
+  renderTrack();
+  toast('✓ Weight logged: ' + val + ' ' + unit);
+}
+
+// ── CHART ──
+function renderChart() {
+  var el = document.getElementById('t-chart');
+  if (!S.journal.length) {
+    el.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text3);text-align:center">Log weekly check-ins to see your progress chart</div>';
+    return;
+  }
+  var recent = S.journal.slice(0, 7).reverse();
+  var html = '';
+  recent.forEach(function(j) {
+    var avg = ((j.e||0) + (j.sl||0) + (j.b||0) + (j.m||0)) / 4;
+    var pct = (avg / 5) * 100;
+    html += '<div class="chart-col"><div class="chart-bar-bg"><div class="chart-bar-fill" style="height:' + pct + '%"></div></div><div class="chart-lbl">W' + j.week + '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+// ── JOURNAL ──
+var jRatings = {e:0, sl:0, b:0, m:0};
+function buildJMetrics() {
+  jRatings = {e:0, sl:0, b:0, m:0};
+  var defs = [{key:'e',lbl:'⚡ Energy'},{key:'sl',lbl:'😴 Sleep'},{key:'b',lbl:'💪 Body'},{key:'m',lbl:'🧠 Mood'}];
+  var html = '';
+  defs.forEach(function(d) {
+    html += '<div style="margin-bottom:16px"><div style="font-size:13px;font-weight:600;margin-bottom:8px">' + d.lbl + '</div><div class="j-stars">';
+    for (var n = 1; n <= 5; n++) html += '<span class="j-star" onclick="rateJ(\'' + d.key + '\',' + n + ')" id="jst-' + d.key + '-' + n + '">★</span>';
+    html += '</div></div>';
+  });
+  document.getElementById('j-metrics').innerHTML = html;
+}
+function rateJ(key, val) {
+  jRatings[key] = val;
+  for (var n = 1; n <= 5; n++) {
+    var el = document.getElementById('jst-' + key + '-' + n);
+    if (el) el.className = 'j-star' + (n <= val ? ' on' : '');
+  }
+}
+function saveJournal() {
+  S.journal.unshift({
+    week: S.journal.length + 1,
+    date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}),
+    e: jRatings.e, sl: jRatings.sl, b: jRatings.b, m: jRatings.m,
+    effects: document.getElementById('j-effects').value.trim(),
+    results: document.getElementById('j-results').value.trim()
+  });
+  persist();
+  closeSh('sh-journal', null);
+  document.getElementById('j-effects').value = '';
+  document.getElementById('j-results').value = '';
+  renderTrack();
+  toast('✓ Week ' + S.journal[0].week + ' logged');
+}
+
+// ════════════════════════════════════════════════════════════
+// INJECTION SITE TRACKER
+// ════════════════════════════════════════════════════════════
+var INJ_ZONES = [
+  {id:'abd-ru', label:'Abdomen R Upper', restH:24},
+  {id:'abd-lu', label:'Abdomen L Upper', restH:24},
+  {id:'abd-rl', label:'Abdomen R Lower', restH:24},
+  {id:'abd-ll', label:'Abdomen L Lower', restH:24},
+  {id:'thigh-r', label:'Right Thigh',    restH:48},
+  {id:'thigh-l', label:'Left Thigh',     restH:48},
+  {id:'glute-r', label:'Right Glute',    restH:48},
+  {id:'glute-l', label:'Left Glute',     restH:48},
+  {id:'delt-r',  label:'Right Deltoid',  restH:48},
+  {id:'delt-l',  label:'Left Deltoid',   restH:48}
+];
+
+var INJ_POS = {
+  'abd-ru':{fx:42,fy:80},'abd-lu':{fx:58,fy:80},
+  'abd-rl':{fx:42,fy:97},'abd-ll':{fx:58,fy:97},
+  'thigh-r':{fx:40,fy:155},'thigh-l':{fx:60,fy:155},
+  'glute-r':{bx:140,by:130},'glute-l':{bx:160,by:130},
+  'delt-r':{bx:128,by:65},'delt-l':{bx:172,by:65}
+};
+
+function zoneStatus(id) {
+  var logs = S.inj.filter(function(e) { return e.zone === id; });
+  if (!logs.length) return {state:'unused'};
+  var last = logs.reduce(function(a,b) { return a.ts>b.ts?a:b; });
+  var hrs = (Date.now() - last.ts) / 3600000;
+  var zone = INJ_ZONES.find(function(z) { return z.id === id; });
+  var rest = zone ? zone.restH : 24;
+  if (hrs < 12) return {state:'hot', hrs:hrs, last:last};
+  if (hrs < rest) return {state:'warm', hrs:hrs, last:last};
+  return {state:'ready', hrs:hrs, last:last};
+}
+
+function renderInjTracker() {
+  var wrap = document.getElementById('inj-body-wrap');
+  if (!wrap) return;
+
+  function drawFig(cx, flip) {
+    var s = '';
+    var sx = cx, m = flip ? -1 : 1;
+    s += '<ellipse cx="' + cx + '" cy="20" rx="12" ry="14" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<rect x="' + (cx-4) + '" y="33" width="8" height="7" rx="2" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<path d="M' + (cx-18) + ' 40 Q' + (cx-20) + ' 55 ' + (cx-16) + ' 90 Q' + (cx-14) + ' 105 ' + (cx-12) + ' 115 L' + (cx+12) + ' 115 Q' + (cx+14) + ' 105 ' + (cx+16) + ' 90 Q' + (cx+20) + ' 55 ' + (cx+18) + ' 40 Z" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<path d="M' + (cx-18) + ' 42 Q' + (cx-28) + ' 50 ' + (cx-26) + ' 72" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<path d="M' + (cx+18) + ' 42 Q' + (cx+28) + ' 50 ' + (cx+26) + ' 72" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<path d="M' + (cx-12) + ' 115 Q' + (cx-20) + ' 118 ' + (cx-18) + ' 125 L' + (cx+18) + ' 125 Q' + (cx+20) + ' 118 ' + (cx+12) + ' 115 Z" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<path d="M' + (cx-14) + ' 125 Q' + (cx-16) + ' 150 ' + (cx-14) + ' 175 L' + (cx-10) + ' 205" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    s += '<path d="M' + (cx+14) + ' 125 Q' + (cx+16) + ' 150 ' + (cx+14) + ' 175 L' + (cx+10) + ' 205" fill="none" stroke="#2d2925" stroke-width="1.5"/>';
+    if (flip) s += '<line x1="' + cx + '" y1="42" x2="' + cx + '" y2="112" stroke="#2d2925" stroke-width="0.75" stroke-dasharray="2,2"/>';
+    return s;
+  }
+
+  var svg = '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" class="inj-svg">';
+  svg += drawFig(50, false);
+  svg += drawFig(150, true);
+  svg += '<text x="50" y="225" text-anchor="middle" font-size="8" fill="#6b6259" font-family="DM Sans,sans-serif" font-weight="600">FRONT</text>';
+  svg += '<text x="150" y="225" text-anchor="middle" font-size="8" fill="#6b6259" font-family="DM Sans,sans-serif" font-weight="600">BACK</text>';
+
+  INJ_ZONES.forEach(function(zone) {
+    var pos = INJ_POS[zone.id];
+    if (!pos) return;
+    var cx = pos.fx !== undefined ? pos.fx : pos.bx;
+    var cy = pos.fx !== undefined ? pos.fy : pos.by;
+    var st = zoneStatus(zone.id);
+    var fill, stroke;
+    if (st.state === 'hot')   { fill='#f28b7a'; stroke='#dc2626'; }
+    else if (st.state === 'warm')  { fill='#e8b86d'; stroke='#d97706'; }
+    else if (st.state === 'ready') { fill='#7ee8a2'; stroke='#3ab574'; }
+    else { fill='#2d2925'; stroke='#3d3530'; }
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5" onclick="quickLogZone(\'' + zone.id + '\')" style="cursor:pointer"/>';
+    if (st.state !== 'unused') {
+      svg += '<text x="' + cx + '" y="' + (cy+3.5) + '" text-anchor="middle" font-size="5.5" fill="#0f0e0c" font-family="DM Sans,sans-serif" font-weight="700" pointer-events="none">' + Math.round(st.hrs) + 'h</text>';
+    }
+  });
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+
+  var logEl = document.getElementById('t-inj-log');
+  if (!S.inj.length) { logEl.innerHTML = '<div style="font-size:13px;color:var(--text3)">No sites logged yet. Tap a zone above.</div>'; return; }
+  var logHtml = '';
+  S.inj.slice(0, 6).forEach(function(e) {
+    var zone = INJ_ZONES.find(function(z) { return z.id === e.zone; });
+    var hrs = Math.round((Date.now() - e.ts) / 3600000);
+    var t = hrs < 1 ? 'Just now' : hrs + 'h ago';
+    logHtml += '<div class="inj-log-row"><div><div class="inj-log-zone">' + (e.pep||'Unknown') + '</div><div style="font-size:11px;color:var(--text2)">' + (zone?zone.label:e.zone) + ' · ' + (e.route||'SubQ') + '</div></div><div class="inj-log-ago">' + t + '</div></div>';
+  });
+  logEl.innerHTML = logHtml;
+}
+
+var selInjZone = '';
+function buildInjGrid() {
+  selInjZone = '';
+  var html = '';
+  INJ_ZONES.forEach(function(zone) {
+    var st = zoneStatus(zone.id);
+    var cls = 'inj-zone-btn';
+    var statusTxt = '', statusColor = 'var(--text3)';
+    if (st.state === 'hot')   { cls += ' hot';   statusTxt = 'Used ' + Math.round(st.hrs) + 'h ago — rest needed'; statusColor='var(--red)'; }
+    else if (st.state === 'warm')  { cls += ' warm';  statusTxt = Math.round(st.hrs) + 'h ago — almost ready'; statusColor='var(--amber)'; }
+    else if (st.state === 'ready') { cls += ' ready'; statusTxt = 'Ready to use'; statusColor='var(--green)'; }
+    else                           { cls += ' ready'; statusTxt = 'Never used'; statusColor='var(--text3)'; }
+    html += '<div style="background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--r);padding:10px;cursor:pointer;transition:all 0.2s" id="izb-' + zone.id + '" onclick="selZone(\'' + zone.id + '\')">';
+    html += '<div style="font-size:12px;font-weight:700">' + zone.label + '</div>';
+    html += '<div style="font-size:10px;margin-top:3px;color:' + statusColor + '">' + statusTxt + '</div>';
+    html += '</div>';
+  });
+  document.getElementById('inj-zone-grid').innerHTML = html;
+}
+function selZone(id) {
+  selInjZone = id;
+  document.querySelectorAll('[id^="izb-"]').forEach(function(b) { b.style.outline = ''; });
+  var btn = document.getElementById('izb-' + id);
+  if (btn) btn.style.outline = '2px solid var(--green)';
+}
+function quickLogZone(id) {
+  selInjZone = id;
+  openSh('sh-inj-log');
+  setTimeout(function() { selZone(id); }, 80);
+}
+function logInjSite() {
+  if (!selInjZone) { toast('Please select a zone'); return; }
+  var pep = document.getElementById('inj-pep').value;
+  var route = document.getElementById('inj-route').value;
+  var zone = INJ_ZONES.find(function(z) { return z.id === selInjZone; });
+  var st = zoneStatus(selInjZone);
+  if (st.state === 'hot') {
+    if (!confirm('Warning: ' + (zone?zone.label:selInjZone) + ' was used ' + Math.round(st.hrs) + 'h ago. Re-use may cause tissue irritation. Continue?')) return;
+  }
+  S.inj.unshift({zone:selInjZone, pep:pep||'Unknown', route:route, ts:Date.now()});
+  persist();
+  closeSh('sh-inj-log', null);
+  renderInjTracker();
+  toast('✓ ' + (zone?zone.label:selInjZone) + ' logged');
+  selInjZone = '';
+}
+
+// ════════════════════════════════════════════════════════════
+// STACK TAB
+// ════════════════════════════════════════════════════════════
+var COMMUNITY_STACKS = [
+  {name:'Healing & Recovery Stack',goal:'recovery',peptides:['BPC-157 — 250mcg/day · SubQ or Oral','TB-500 — 2mg 2x/wk · SubQ','GHK-Cu — 1mg/day · SubQ or Topical'],tags:['Healing','Beginner-friendly'],rating:4.8,uses:1240,notes:'Most popular beginner healing stack. Great for injuries, joint pain, and gut issues.'},
+  {name:'GH Optimizer',goal:'performance',peptides:['CJC-1295 — 1mg/wk · SubQ','Ipamorelin — 250mcg pre-sleep · SubQ','MK-677 — 10mg/day · Oral'],tags:['GH Axis','Intermediate'],rating:4.7,uses:890,notes:'Classic GH axis protocol. Expect improved sleep within 1–2 weeks.'},
+  {name:'Nootropic Focus Stack',goal:'cognitive',peptides:['Semax N-Acetyl — 300mcg/day · Intranasal','Selank N-Acetyl — 250mcg/day · Intranasal'],tags:['Cognitive','No SubQ needed'],rating:4.6,uses:650,notes:'No SubQ required. Potent BDNF boost with anxiolytic grounding.'},
+  {name:'Russian Longevity Protocol',goal:'longevity',peptides:['Epithalon — 5mg/day x10 days · SubQ','Thymalin — 5mg/day x10 days · SubQ'],tags:['Longevity','Annual cycle'],rating:4.9,uses:420,notes:'Decades of research. Run 2x per year for comprehensive anti-aging effects.'},
+  {name:'Fat Loss & Metabolic Stack',goal:'fat_loss',peptides:['Semaglutide — 0.25mg/wk · SubQ','AOD-9604 — 300mcg/day · SubQ fasted'],tags:['Metabolic','Intermediate'],rating:4.5,uses:780,notes:'Potent combination. Titrate semaglutide slowly to minimize GI side effects.'}
+];
+
+function renderStack() {
+  // My stacks
+  var myEl = document.getElementById('my-stacks');
+  if (!S.stacks.length) {
+    myEl.innerHTML = '<div class="empty"><div class="empty-ic">🧬</div><div class="empty-title">No saved stacks</div><div class="empty-sub">Use the AI Stack Builder above to create your first personalized protocol.</div></div>';
+  } else {
+    var html = '';
+    S.stacks.forEach(function(s, i) {
+      html += '<div class="stack-card">';
+      html += '<div class="stack-card-head"><div class="stack-card-name">' + s.name + '</div><div style="font-size:11px;color:var(--text3)">' + (s.created||'') + '</div></div>';
+      if (s.tags && s.tags.length) { html += '<div class="stack-tags">'; s.tags.forEach(function(t) { html += '<span class="stack-tag bdg-g">' + t + '</span>'; }); html += '</div>'; }
+      html += '<div class="stack-peps">' + (s.peptides||[]).slice(0,3).map(linkPeps).join('<br>') + '</div>';
+      html += '<div style="display:flex;gap:8px;margin-top:10px">';
+      html += '<button class="btn btn-p btn-sm" onclick="loadStack(' + i + ')">Load into tracker</button>';
+      html += '<button class="btn btn-o btn-sm" onclick="deleteStack(' + i + ')">Delete</button>';
+      html += '</div></div>';
+    });
+    myEl.innerHTML = html;
+  }
+
+  // Community stacks
+  var html2 = '';
+  COMMUNITY_STACKS.forEach(function(s, i) {
+    html2 += '<div class="stack-card">';
+    html2 += '<div class="stack-card-head"><div class="stack-card-name">' + s.name + '</div><div style="font-size:13px;font-weight:700;color:var(--amber)">★ ' + s.rating + '</div></div>';
+    html2 += '<div class="stack-tags">'; s.tags.forEach(function(t) { html2 += '<span class="stack-tag bdg-g">' + t + '</span>'; }); html2 += '</div>';
+    html2 += '<div class="stack-peps">' + s.peptides.slice(0,3).map(linkPeps).join('<br>') + '</div>';
+    html2 += '<div class="stack-meta"><span>' + s.uses.toLocaleString() + ' researchers</span></div>';
+    if (s.notes) html2 += '<div style="font-size:12px;color:var(--text3);margin-top:8px;line-height:1.5">' + s.notes + '</div>';
+    html2 += '<button class="btn btn-p btn-sm" style="margin-top:10px" onclick="saveCommunityStack(' + i + ')">Save stack</button>';
+    html2 += '</div>';
+  });
+  document.getElementById('community-stacks').innerHTML = html2;
+}
+
+function loadStack(i) {
+  var s = S.stacks[i];
+  if (!s || !s.peptides) return;
+  if (!confirm('Load "' + s.name + '" doses into tracker?')) return;
+  s.peptides.forEach(function(p) {
+    var parts = p.split(' — ');
+    var name = parts[0];
+    var meta = parts[1] ? parts[1].split(' · ') : [];
+    var amt = meta[0] ? meta[0].replace(/[^0-9.]/g,'') : '250';
+    var unit = meta[0] ? meta[0].replace(/[0-9.]/g,'').trim() : 'mcg';
+    var route = meta[1] || 'SubQ';
+    S.doses.push({pep:name, amt:amt, unit:unit, route:route, time:'Morning fasted', freq:'Daily', notes:''});
+  });
+  if (!S.profile.startDate) S.profile.startDate = new Date().toISOString();
+  persist();
+  toast('✓ Stack loaded into tracker');
+  goTab('track');
+}
+
+function deleteStack(i) {
+  if (!confirm('Delete "' + S.stacks[i].name + '"?')) return;
+  S.stacks.splice(i, 1);
+  persist();
+  renderStack();
+  toast('Deleted');
+}
+
+function saveCommunityStack(i) {
+  var s = COMMUNITY_STACKS[i];
+  var exists = S.stacks.some(function(x) { return x.name === s.name; });
+  if (exists) { toast('Already saved'); return; }
+  S.stacks.unshift({id:'comm_'+Date.now(), name:s.name, goal:s.goal, peptides:s.peptides, tags:s.tags, created:new Date().toLocaleDateString()});
+  persist();
+  renderStack();
+  toast('✓ Stack saved');
+}
+
+// ── AI STACK BUILDER ──
+var aiHistory = [];
+var aiInit = false;
+
+function initAI() {
+  if (aiInit) return;
+  aiInit = true;
+  aiHistory = [];
+  document.getElementById('ai-msgs').innerHTML = '';
+  var greeting = 'Hi! I am the PIN AI Stack Builder. Tell me about your goals, experience level, budget, and any preferences — and I will build you a personalized peptide protocol. What are you looking to achieve?';
+  addAIMsg('a', greeting);
+  var sugs = ['Fat loss and body composition','Recovery and healing','Performance and GH axis','Cognitive enhancement','Longevity anti-aging protocol'];
+  var sh = '';
+  sugs.forEach(function(s) { sh += '<div class="ai-sug" onclick="aiSugClick(\'' + s.replace(/'/g,"\\'") + '\')">' + s + '</div>'; });
+  document.getElementById('ai-sugs').innerHTML = sh;
+}
+
+function aiSugClick(text) {
+  document.getElementById('ai-input').value = text;
+  sendAI();
+}
+
+function addAIMsg(role, text) {
+  var msgs = document.getElementById('ai-msgs');
+  var div = document.createElement('div');
+  div.className = 'ai-msg ' + role;
+  var t = new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  div.innerHTML = '<div class="ai-bub">' + linkPeps(text).replace(/\n/g,'<br>') + '</div><div class="ai-msg-t">' + (role === 'u' ? 'You' : 'PIN AI') + ' · ' + t + '</div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendAI() {
+  var inp = document.getElementById('ai-input');
+  var text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  document.getElementById('ai-sugs').innerHTML = '';
+  addAIMsg('u', text);
+  aiHistory.push({role:'user', content:text});
+
+  var thinking = document.createElement('div');
+  thinking.className = 'ai-msg a';
+  thinking.innerHTML = '<div class="ai-bub" style="color:var(--text3)">Building your protocol...</div>';
+  document.getElementById('ai-msgs').appendChild(thinking);
+  document.getElementById('ai-msgs').scrollTop = 99999;
+
+  var sys = 'You are the PIN AI Stack Builder, an expert peptide research assistant. When a user describes their goals, build them a specific, safe, research-backed peptide stack. Include: compound names, doses, routes of administration, frequency, and cycle length. Always mention that these are research chemicals for educational purposes only, not FDA approved for human use. Keep responses concise and practical. Format clearly with compound names bolded or on their own lines.';
+  try {
+    var res = await fetch('/api/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:600, system:sys, messages:aiHistory})
+    });
+    var data = await res.json();
+    var reply = data.content ? data.content.map(function(b){return b.text||'';}).join('') : 'Connection error. Please try again.';
+    aiHistory.push({role:'assistant', content:reply});
+    thinking.querySelector('.ai-bub').innerHTML = linkPeps(reply).replace(/\n/g,'<br>');
+    thinking.querySelector('.ai-bub').style.color = '';
+    // Save as stack
+    S.stacks.unshift({id:'ai_'+Date.now(), name:'AI Stack — ' + new Date().toLocaleDateString(), goal:S.profile.goal||'custom', peptides:[reply.substring(0,300)], created:new Date().toLocaleDateString(), ai:true, fullText:reply});
+    persist();
+    renderStack();
+  } catch(e) {
+    thinking.querySelector('.ai-bub').textContent = 'Could not connect. Please check your connection and try again.';
+    thinking.querySelector('.ai-bub').style.color = 'var(--red)';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// RESEARCH TAB
+// ════════════════════════════════════════════════════════════
+var PEPTIDES = [
+  {name:'BPC-157',alias:'Body Protection Compound',cat:'Healing',eff:9,safe:10,route:'SubQ / Oral',dose:'250–500mcg/day',freq:'Daily',cycle:'4–12 wks',mechanism:'Promotes angiogenesis and tendon/ligament repair via GH receptor upregulation. Accelerates healing of gut, tendons, muscles, and nerves.',beginnerNote:'The safest starting peptide. Oral works for gut issues; SubQ for systemic healing. Begin at 250mcg/day.',icon:'🟢'},
+  {name:'TB-500',alias:'Thymosin Beta-4',cat:'Healing',eff:8,safe:8,route:'SubQ / IM',dose:'2mg 2x/week',freq:'2x weekly',cycle:'4–6 wks loading',mechanism:'Promotes systemic tissue repair via actin polymerization. Anti-inflammatory. Works throughout the body unlike site-specific peptides.',beginnerNote:'Pair with BPC-157 for the gold standard healing stack. Works systemically so location of administration does not matter.',icon:'🟢'},
+  {name:'GHK-Cu',alias:'Copper Peptide',cat:'Healing',eff:7,safe:9,route:'SubQ / Topical',dose:'1–2mg/day',freq:'Daily',cycle:'4–8 wks',mechanism:'Stimulates collagen synthesis via copper-binding and antioxidant pathways. Promotes wound healing and tissue remodeling.',beginnerNote:'Very safe. Also effective topically for skin and hair. Great addition to any longevity or healing stack.',icon:'🟢'},
+  {name:'KPV',alias:'Lysine-Proline-Valine',cat:'Healing',eff:7,safe:9,route:'Oral / SubQ',dose:'200–500mcg/day',freq:'Daily',cycle:'4–8 wks',mechanism:'Alpha-MSH C-terminal fragment. Anti-inflammatory via NF-kB pathway inhibition. Excellent for gut and systemic inflammation.',beginnerNote:'Can be taken orally — no SubQ needed. Great for gut inflammation, IBS, and Crohn-like conditions.',icon:'🟢'},
+  {name:'CJC-1295',alias:'Modified GRF 1-44',cat:'GH Axis',eff:9,safe:8,route:'SubQ',dose:'1–2mg/week',freq:'Once weekly (DAC)',cycle:'8–12 wks',mechanism:'GHRH analogue that stimulates pulsatile GH release from the pituitary. DAC version provides extended release.',beginnerNote:'Always pair with a GHRP like Ipamorelin. Expect improved sleep quality and gradual body recomposition within 1–2 weeks.',icon:'🔵'},
+  {name:'Ipamorelin',alias:'Selective GHRP',cat:'GH Axis',eff:8,safe:9,route:'SubQ',dose:'200–300mcg/dose',freq:'2–3x daily',cycle:'8–12 wks',mechanism:'Selective GHRP that triggers GH release without causing cortisol or prolactin elevation. Cleanest GHRP available.',beginnerNote:'Administer fasted, ideally pre-sleep for best GH pulse. The cleanest GHRP with minimal side effects.',icon:'🔵'},
+  {name:'Sermorelin',alias:'GRF 1-29',cat:'GH Axis',eff:7,safe:9,route:'SubQ',dose:'200–500mcg/day',freq:'Daily pre-sleep',cycle:'3–6 months',mechanism:'Natural GHRH sequence that gently stimulates pituitary GH secretion. Most physiologic GH peptide available.',beginnerNote:'The gentlest GH peptide. Ideal starting point for those over 40 looking for gradual hormone optimization.',icon:'🔵'},
+  {name:'MK-677',alias:'Ibutamoren',cat:'GH Axis',eff:9,safe:7,route:'Oral',dose:'10–25mg/day',freq:'Daily',cycle:'3–6 months',mechanism:'Oral ghrelin receptor agonist. Non-peptide GH secretagogue that significantly raises GH and IGF-1.',beginnerNote:'Oral — no SubQ needed. Start at 10mg. Expect increased hunger, water retention, and vivid dreams. Very popular.',icon:'🔵'},
+  {name:'AOD-9604',alias:'Anti-Obesity Drug',cat:'GH Axis',eff:7,safe:9,route:'SubQ',dose:'250–500mcg/day',freq:'Daily fasted AM',cycle:'12–16 wks',mechanism:'C-terminal GH fragment that stimulates fat breakdown (lipolysis) without IGF-1 anabolic effects.',beginnerNote:'Purely for fat loss. Administer fasted in the morning for best results. No anabolic side effects.',icon:'🔵'},
+  {name:'Semaglutide',alias:'GLP-1 Agonist',cat:'Metabolic',eff:10,safe:7,route:'SubQ',dose:'0.25mg/wk → 2.4mg/wk',freq:'Once weekly',cycle:'Ongoing',mechanism:'GLP-1 receptor agonist that reduces appetite, slows gastric emptying, and improves insulin sensitivity.',beginnerNote:'Start at 0.25mg and titrate VERY slowly. GI nausea is common early on — slower titration means fewer side effects.',icon:'🟡'},
+  {name:'Tirzepatide',alias:'Dual GLP-1/GIP Agonist',cat:'Metabolic',eff:10,safe:7,route:'SubQ',dose:'2.5mg/wk → 15mg/wk',freq:'Once weekly',cycle:'Ongoing',mechanism:'Dual GIP/GLP-1 receptor agonist. Superior weight loss outcomes vs semaglutide monotherapy in clinical trials.',beginnerNote:'Start very low and titrate slowly. Never combine with other GLP-1 agonists. More potent than semaglutide.',icon:'🟡'},
+  {name:'Retatrutide',alias:'Triple GLP-1/GIP/Glucagon',cat:'Metabolic',eff:10,safe:6,route:'SubQ',dose:'1mg/wk → 12mg/wk',freq:'Once weekly',cycle:'Ongoing',mechanism:'Triple GLP-1/GIP/Glucagon agonist. The most potent metabolic peptide currently in research. Exceptional fat loss.',beginnerNote:'Most powerful fat loss compound available. Advanced users only. Extremely slow titration is mandatory.',icon:'🟡'},
+  {name:'MOTS-c',alias:'Mitochondrial Peptide',cat:'Metabolic',eff:8,safe:8,route:'SubQ / IM',dose:'5–10mg 3x/week',freq:'3x weekly',cycle:'4–8 wks',mechanism:'Mitochondria-derived peptide that activates AMPK and improves insulin sensitivity. Exercise-mimetic properties.',beginnerNote:'Best results when combined with regular training. Improves metabolic flexibility and energy production.',icon:'🟡'},
+  {name:'Semax',alias:'ACTH(4-7)-Pro-Gly-Pro',cat:'Cognitive',eff:9,safe:9,route:'Intranasal',dose:'200–600mcg/day',freq:'Daily',cycle:'2–4 wks on/off',mechanism:'ACTH analogue that increases BDNF, dopaminergic, and serotonergic activity. Potent neuroprotective effects.',beginnerNote:'Intranasal — no SubQ needed. Effects on focus often noticeable within days. Cycle it to prevent tolerance.',icon:'🟣'},
+  {name:'Selank',alias:'Tuftsin Analogue',cat:'Cognitive',eff:8,safe:10,route:'Intranasal',dose:'250–500mcg/day',freq:'Daily',cycle:'2–4 wks',mechanism:'Anxiolytic peptide that modulates GABA-A and increases enkephalin levels. Anti-anxiety without sedation.',beginnerNote:'Extremely safe. Calming without sedation — works great alongside Semax for focus with calm clarity.',icon:'🟣'},
+  {name:'Semax N-Acetyl',alias:'Modified Semax',cat:'Cognitive',eff:9,safe:9,route:'Intranasal',dose:'100–400mcg/day',freq:'Daily',cycle:'2–4 wks on/off',mechanism:'Enhanced Semax with N-acetyl and amide modifications for extended half-life and greater potency.',beginnerNote:'More potent and longer-lasting than standard Semax. Start at lower doses — effects are noticeably stronger.',icon:'🟣'},
+  {name:'Dihexa',alias:'PNB-0408',cat:'Cognitive',eff:9,safe:6,route:'Oral / Topical',dose:'10–30mg/week',freq:'2–3x weekly',cycle:'4–8 wks',mechanism:'HGF/c-Met superagonist that promotes synaptogenesis. Reported to be 10 million times more potent than BDNF.',beginnerNote:'Not for beginners. Extraordinarily potent. Very limited human safety data — proceed with extreme caution.',icon:'🟣'},
+  {name:'Epithalon',alias:'Epitalon / Epithalone',cat:'Longevity',eff:9,safe:9,route:'SubQ / IM',dose:'5–10mg/day',freq:'Daily x10–20 days',cycle:'2–3x/year',mechanism:'Telomerase activator that extends telomere length and regulates melatonin production via pineal gland.',beginnerNote:'Run as 10–20 day courses, 2–3x per year. Sleep improvement often within the first few days of a course.',icon:'💚'},
+  {name:'Thymalin',alias:'Thymus Peptide Complex',cat:'Longevity',eff:8,safe:9,route:'SubQ / IM',dose:'5–10mg/day',freq:'Daily x10 days',cycle:'1–2x/year',mechanism:'Thymus-derived peptide complex that restores thymic function and immune competence. Used in Russian longevity research for decades.',beginnerNote:'Pair with Epithalon for the classic Russian longevity protocol. Profound immune restoration effects.',icon:'💚'},
+  {name:'Thymosin Alpha-1',alias:'Ta1 / Zadaxin',cat:'Longevity',eff:8,safe:9,route:'SubQ',dose:'1.6mg 2x/week',freq:'Twice weekly',cycle:'6–12 months',mechanism:'Thymic peptide that enhances T-cell function and innate immune response. Used clinically in 40+ countries.',beginnerNote:'The most clinically validated immune peptide. FDA approved in some countries for hepatitis B and C.',icon:'💚'},
+  {name:'DSIP',alias:'Delta Sleep-Inducing Peptide',cat:'Longevity',eff:7,safe:9,route:'SubQ',dose:'100–300mcg/night',freq:'As needed',cycle:'As needed',mechanism:'Neuropeptide that promotes slow-wave sleep via neuroendocrine modulation. Reduces stress response.',beginnerNote:'Non-habit forming. Use as needed before sleep. Works especially well for stress-related insomnia.',icon:'💚'},
+  {name:'SS-31',alias:'Elamipretide',cat:'Longevity',eff:8,safe:8,route:'SubQ',dose:'0.1mg/kg/day',freq:'Daily',cycle:'4–8 wks',mechanism:'Targets cardiolipin in the mitochondrial inner membrane to restore ATP production and reduce ROS.',beginnerNote:'Dose by body weight. Often combined with MOTS-c for comprehensive mitochondrial support.',icon:'💚'},
+  {name:'PT-141',alias:'Bremelanotide',cat:'Sexual Health',eff:9,safe:7,route:'SubQ / Intranasal',dose:'0.5–2mg as needed',freq:'Max 2x/week',cycle:'As needed',mechanism:'MC3R/MC4R agonist acting centrally on the nervous system. Works for both male and female sexual dysfunction.',beginnerNote:'Start at 0.5mg. Nausea is dose-dependent — lower dose means dramatically less nausea. Wait 1–2 hours before activity.',icon:'🌸'},
+  {name:'Kisspeptin-10',alias:'Metastin 10–19',cat:'Sexual Health',eff:8,safe:8,route:'SubQ',dose:'1–10mcg/kg',freq:'Pulsatile dosing',cycle:'4–8 wks',mechanism:'Hypothalamic neuropeptide that triggers pulsatile LH/FSH release. Key regulator of reproductive axis.',beginnerNote:'Dose by body weight. Useful for hormonal restoration alongside TRT to maintain natural LH output.',icon:'🌸'},
+  {name:'Oxytocin',alias:'Love hormone',cat:'Sexual Health',eff:7,safe:8,route:'Intranasal',dose:'10–40 IU as needed',freq:'As needed',cycle:'As needed',mechanism:'Endogenous neuropeptide mediating bonding, trust, social behavior, and sexual arousal and response.',beginnerNote:'Intranasal spray — easy delivery. Effects are context-dependent and subtle. Enhances intimacy and connection.',icon:'🌸'},
+  {name:'AICAR',alias:'AMPK Activator',cat:'Performance',eff:8,safe:7,route:'SubQ / IM',dose:'50–100mg/day',freq:'Daily',cycle:'4–8 wks',mechanism:'AMPK activator that mimics the effects of exercise. Increases mitochondrial biogenesis and endurance capacity.',beginnerNote:'WADA-banned in competitive sport. Significant endurance and metabolic benefits. Requires SubQ administration.',icon:'🔵'},
+  {name:'Gonadorelin',alias:'GnRH / LHRH',cat:'Performance',eff:8,safe:8,route:'SubQ',dose:'100mcg 3x/week',freq:'3x weekly',cycle:'Ongoing with TRT',mechanism:'Endogenous GnRH that stimulates pulsatile LH and FSH secretion from the pituitary.',beginnerNote:'Commonly used alongside TRT to preserve testicular size, function, and fertility during a testosterone protocol.',icon:'🔵'}
+];
+
+var CAT_COLORS = {
+  'Healing':  {bg:'#0a2e1a', text:'#7ee8a2'},
+  'GH Axis':  {bg:'#0a1a2e', text:'#7ab4e8'},
+  'Metabolic':{bg:'#2e1a0a', text:'#e8c46d'},
+  'Cognitive':{bg:'#1a0a2e', text:'#b39ddb'},
+  'Longevity':{bg:'#0a2e0a', text:'#86efac'},
+  'Sexual Health':{bg:'#2e0a1a', text:'#fda4af'},
+  'Performance':{bg:'#0a1a2e', text:'#7ab4e8'}
+};
+
+var activeCat = 'All';
+
+function renderResearch() {
+  var cats = ['All','Healing','GH Axis','Metabolic','Cognitive','Longevity','Sexual Health','Performance'];
+  var filterEl = document.getElementById('cat-filter');
+  var html = '';
+  cats.forEach(function(c) {
+    html += '<div class="cat-chip' + (activeCat === c ? ' on' : '') + '" onclick="setCat(\'' + c + '\')">' + c + '</div>';
+  });
+  filterEl.innerHTML = html;
+
+  var query = (document.getElementById('pep-search').value || '').toLowerCase();
+  var filtered = PEPTIDES.filter(function(p) {
+    var catOk = activeCat === 'All' || p.cat === activeCat;
+    var searchOk = !query || p.name.toLowerCase().includes(query) || p.alias.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query);
+    return catOk && searchOk;
+  });
+
+  document.getElementById('pep-count-lbl').textContent = filtered.length + ' compound' + (filtered.length !== 1 ? 's' : '') + (activeCat !== 'All' ? ' in ' + activeCat : ' documented');
+
+  var cc = CAT_COLORS;
+  var listHtml = '';
+  filtered.forEach(function(p, i) {
+    var c = cc[p.cat] || {bg:'#0a2e1a', text:'#7ee8a2'};
+    listHtml += '<div class="pep-card" onclick="showPepDetail(\'' + p.name.replace(/'/g, "\\'") + '\')">';
+    listHtml += '<div class="pep-ic-box" style="background:' + c.bg + '">' + p.icon + '</div>';
+    listHtml += '<div class="pep-body">';
+    listHtml += '<div class="pep-name">' + p.name + '</div>';
+    listHtml += '<div class="pep-alias">' + p.alias + ' · ' + p.dose + '</div>';
+    listHtml += '<div class="pep-bars">';
+    listHtml += '<div class="pep-bar-wrap"><div class="pep-bar-lbl">Efficacy</div><div class="pep-bar-bg"><div class="pep-bar-fill" style="width:' + (p.eff*10) + '%;background:var(--green);height:100%;border-radius:2px"></div></div></div>';
+    listHtml += '<div class="pep-bar-wrap"><div class="pep-bar-lbl">Safety</div><div class="pep-bar-bg"><div class="pep-bar-fill" style="width:' + (p.safe*10) + '%;background:var(--blue);height:100%;border-radius:2px"></div></div></div>';
+    listHtml += '</div></div>';
+    listHtml += '<div style="font-size:13px;color:var(--text3)">›</div>';
+    listHtml += '</div>';
+  });
+  document.getElementById('pep-list').innerHTML = listHtml || '<div class="empty"><div class="empty-ic">🔬</div><div class="empty-title">No compounds found</div><div class="empty-sub">Try a different search term or category.</div></div>';
+}
+
+function setCat(cat) {
+  activeCat = cat;
+  renderResearch();
+}
+
+function showPepDetail(name) {
+  var p = PEPTIDES.find(function(x) { return x.name === name; });
+  if (!p) return;
+  selectedPepDetail = name;
+  var c = CAT_COLORS[p.cat] || {bg:'#0a2e1a', text:'#7ee8a2'};
+  var html = '<div class="pep-detail-hero">';
+  html += '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">';
+  html += '<div style="width:50px;height:50px;border-radius:12px;background:' + c.bg + ';display:flex;align-items:center;justify-content:center;font-size:22px">' + p.icon + '</div>';
+  html += '<div><div class="pep-detail-name">' + p.name + '</div><div class="pep-detail-alias">' + p.alias + '</div></div></div>';
+  html += '<span style="background:' + c.bg + ';color:' + c.text + ';font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px">' + p.cat + '</span>';
+  html += '<div class="pep-stat-grid">';
+  html += '<div class="pep-stat-cell"><div class="pep-stat-cell-lbl">Dose</div><div class="pep-stat-cell-val">' + p.dose + '</div></div>';
+  html += '<div class="pep-stat-cell"><div class="pep-stat-cell-lbl">Route</div><div class="pep-stat-cell-val">' + p.route + '</div></div>';
+  html += '<div class="pep-stat-cell"><div class="pep-stat-cell-lbl">Frequency</div><div class="pep-stat-cell-val">' + p.freq + '</div></div>';
+  html += '<div class="pep-stat-cell"><div class="pep-stat-cell-lbl">Cycle</div><div class="pep-stat-cell-val">' + p.cycle + '</div></div>';
+  html += '</div></div>';
+  html += '<div class="beg-note"><div class="beg-note-lbl">Beginner note</div><div class="beg-note-text">' + p.beginnerNote + '</div></div>';
+  html += '<div class="card" style="margin-bottom:14px"><div class="clbl">Mechanism of action</div><div style="font-size:13px;color:var(--text2);line-height:1.65">' + p.mechanism + '</div></div>';
+  html += '<div class="card" style="margin-bottom:14px"><div class="clbl">Efficacy &amp; safety scores</div>';
+  html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:56px;font-size:12px;color:var(--text3)">Efficacy</div><div style="flex:1;height:8px;background:var(--bg4);border-radius:4px"><div style="width:' + (p.eff*10) + '%;height:100%;border-radius:4px;background:var(--green)"></div></div><div style="font-size:12px;font-weight:700;color:var(--green);margin-left:6px">' + p.eff + '/10</div></div>';
+  html += '<div style="display:flex;align-items:center;gap:10px"><div style="width:56px;font-size:12px;color:var(--text3)">Safety</div><div style="flex:1;height:8px;background:var(--bg4);border-radius:4px"><div style="width:' + (p.safe*10) + '%;height:100%;border-radius:4px;background:var(--blue)"></div></div><div style="font-size:12px;font-weight:700;color:var(--blue);margin-left:6px">' + p.safe + '/10</div></div>';
+  html += '</div>';
+  document.getElementById('pep-detail-content').innerHTML = html;
+  openSh('sh-pep-detail');
+}
+
+// ════════════════════════════════════════════════════════════
+// VENDORS TAB
+// ════════════════════════════════════════════════════════════
+var SAMPLE_VENDORS = [
+  {name:'Vendor A',emoji:'🧬',featured:true,rating:4.8,reviews:142,tags:['US-Based','3rd party tested','Fast shipping'],desc:'Consistently high quality with fast domestic shipping. COAs available on request. Specializes in healing and GH axis peptides.',revs:[{text:'Ordered BPC-157 three times. Always arrives in 3 days, sealed properly, visible results on my shoulder recovery.',user:'r/Peptides community',rating:5},{text:'Third-party COAs look legitimate. Products work as expected. Customer service replied same day.',user:'Verified PIN user',rating:5}]},
+  {name:'Vendor B',emoji:'🔬',featured:false,rating:4.5,reviews:87,tags:['GLP-1 specialist','HPLC tested','International'],desc:'Specializes in GLP-1 class compounds. Ships internationally with discrete packaging. HPLC tested.',revs:[{text:'Semaglutide worked exactly as expected — matching clinical weight loss data over 8 weeks.',user:'Verified PIN user',rating:5},{text:'International shipping took 10 days but product arrived well-packaged and tested.',user:'Anonymous',rating:4}]},
+  {name:'Vendor C',emoji:'⚗️',featured:false,rating:4.2,reviews:34,tags:['EU-Based','Longevity focus','COA available'],desc:'EU-based supplier specializing in longevity and nootropic compounds. COAs available for all products.',revs:[{text:'Semax worked well for focus. EU to US shipping took about 2 weeks but product was effective.',user:'Anonymous',rating:4}]}
+];
+
+var rvRating = 0;
+function setRating(val) {
+  rvRating = val;
+  for (var i = 1; i <= 5; i++) {
+    var el = document.getElementById('rv-s' + i);
+    if (el) el.className = 'star-btn' + (i <= val ? ' on' : '');
+  }
+}
+
+function renderVendors() {
+  var allVendors = SAMPLE_VENDORS.slice();
+  var grouped = {};
+  S.reviews.forEach(function(r) {
+    if (!grouped[r.vendor]) grouped[r.vendor] = [];
+    grouped[r.vendor].push(r);
+  });
+  Object.keys(grouped).forEach(function(vname) {
+    var vrevs = grouped[vname];
+    var avg = vrevs.reduce(function(a,b){return a+b.rating;},0)/vrevs.length;
+    allVendors.push({name:vname, emoji:'⭐', featured:false, rating:Math.round(avg*10)/10, reviews:vrevs.length, tags:[], desc:'Community-submitted vendor.', revs:vrevs.map(function(r){return {text:r.text, user:r.user, rating:r.rating};}), community:true});
+  });
+  var html = '';
+  allVendors.forEach(function(v) {
+    html += '<div class="vendor-card' + (v.featured ? ' feat' : '') + '">';
+    html += '<div class="vendor-head"><div class="vendor-logo">' + v.emoji + '</div><div>';
+    html += '<div style="display:flex;align-items:center;gap:7px"><div class="vendor-name">' + v.name + '</div>';
+    if (v.featured) html += '<span class="bdg bdg-g" style="font-size:9px">Featured</span>';
+    if (v.community) html += '<span class="bdg bdg-b" style="font-size:9px">Community</span>';
+    html += '</div><div class="vendor-stars">' + '★'.repeat(Math.round(v.rating)) + '</div><div class="vendor-rating">' + v.rating + ' · ' + v.reviews + ' reviews</div></div></div>';
+    if (v.tags && v.tags.length) { html += '<div class="vendor-tags">'; v.tags.forEach(function(t){html += '<span class="bdg bdg-g" style="font-size:10px">' + t + '</span>';}); html += '</div>'; }
+    html += '<div class="vendor-desc">' + v.desc + '</div>';
+    (v.revs||[]).slice(0,2).forEach(function(r) {
+      html += '<div class="vendor-review">"' + r.text + '"<div class="review-author">— ' + r.user + ' · ' + '★'.repeat(r.rating) + '</div></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('vendor-list').innerHTML = html;
+}
+
+function submitReview() {
+  var vendor = document.getElementById('rv-vendor').value.trim();
+  var text = document.getElementById('rv-text').value.trim();
+  var user = document.getElementById('rv-user').value.trim() || 'Anonymous';
+  if (!vendor || !text) { toast('Please fill in vendor name and review'); return; }
+  if (!rvRating) { toast('Please select a star rating'); return; }
+  S.reviews.unshift({vendor:vendor, rating:rvRating, text:text, user:user, date:new Date().toLocaleDateString(), shipping:document.getElementById('rv-ship').value, quality:document.getElementById('rv-qual').value, peps:document.getElementById('rv-peps').value.trim()});
+  persist();
+  closeSh('sh-add-review', null);
+  ['rv-vendor','rv-text','rv-peps','rv-user'].forEach(function(id){document.getElementById(id).value='';});
+  rvRating = 0;
+  for (var i=1;i<=5;i++){var el=document.getElementById('rv-s'+i);if(el)el.className='star-btn';}
+  renderVendors();
+  toast('✓ Review submitted — thank you!');
+}
+
+// ════════════════════════════════════════════════════════════
+// PROFILE TAB
+// ════════════════════════════════════════════════════════════
+function renderProfile() {
+  var name = S.settings.name || 'Researcher';
+  document.getElementById('p-av').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('p-name').textContent = name;
+  document.getElementById('s-name-val').textContent = name + ' ›';
+  var goalLabels = {fat_loss:'Fat loss',recovery:'Recovery',performance:'Performance',cognitive:'Cognitive',longevity:'Longevity',hormonal:'Hormonal'};
+  document.getElementById('p-goal-lbl').textContent = (goalLabels[S.profile.goal]||'') + (S.profile.goal && S.profile.exp ? ' · ' : '') + (S.profile.exp||'Beginner') + ' researcher';
+  document.getElementById('p-s1').textContent = S.totalLogged;
+  document.getElementById('p-s2').textContent = S.streak;
+  document.getElementById('p-s3').textContent = S.journal.length;
+  document.getElementById('tgl-rem').className = 'tgl' + (S.settings.reminders ? ' on' : '');
+  document.getElementById('sel-exp').value = S.settings.exp || 'beginner';
+  var pp = document.getElementById('p-protocol');
+  if (S.doses.length) {
+    var html = '';
+    S.doses.forEach(function(d) {
+      html += '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border)"><span style="font-size:14px;font-weight:500">' + d.pep + '</span><span style="font-size:12px;color:var(--text3)">' + d.amt + d.unit + ' · ' + d.route + '</span></div>';
+    });
+    pp.innerHTML = html;
+  } else {
+    pp.innerHTML = '<div style="font-size:13px;color:var(--text3)">No doses added yet.</div>';
+  }
+}
+
+function toggleSetting(key, el) {
+  S.settings[key] = !S.settings[key];
+  el.className = 'tgl' + (S.settings[key] ? ' on' : '');
+  persist();
+}
+
+function saveSetting() {
+  S.settings.exp = document.getElementById('sel-exp').value;
+  persist();
+}
+
+function saveName() {
+  var n = document.getElementById('name-inp').value.trim();
+  if (!n) return;
+  S.settings.name = n;
+  persist();
+  closeSh('sh-name', null);
+  renderProfile();
+  toast('✓ Name updated');
+}
+
+function confirmReset() {
+  if (confirm('Reset ALL data? This cannot be undone.')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// CLICKABLE PEPTIDE NAMES
+// ════════════════════════════════════════════════════════════
+var PEP_NAMES = PEPTIDES.map(function(p){return p.name;}).sort(function(a,b){return b.length-a.length;});
+var PEP_RE = null;
+function getPepRe() {
+  if (PEP_RE) return PEP_RE;
+  var esc = PEP_NAMES.map(function(n){return n.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&');});
+  PEP_RE = new RegExp('(' + esc.join('|') + ')', 'g');
+  return PEP_RE;
+}
+function linkPeps(text) {
+  if (!text) return text;
+  return text.replace(getPepRe(), function(m) {
+    return '<span class="pchip" onclick="showPepDetail(\'' + m.replace(/'/g,"\\'") + '\')">' + m + '</span>';
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(function(){});
+}
+
+// Always show home screen on every launch
+obUpdateUI();
+if (S.onboarded) {
+  document.getElementById('skip-btn').style.display = 'block';
+  obUpdateUI();
+}
+</script>
+</body>
+</html>
